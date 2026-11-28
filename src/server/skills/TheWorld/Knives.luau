@@ -34,10 +34,10 @@ const Skill: types.SkillData = {
 			CFrame.new(1.5, 0, -2),
 		},
 		Speed = 200,
-		Lifetime = 1.5,
+		Lifetime = 2,
 		AimFallbackDistance = 60,
 		MaxDistance = 200,
-		HitboxSize = Vector3.new(0.3, 0.5, 2.5),
+		HitboxSize = Vector3.new(1, 1, 3),
 		Debug = true,
 	},
 }
@@ -67,7 +67,6 @@ local function shootVolley(self: types.Skill, aimPoint: Vector3)
 			Debug = self.Data.ProjectileData.Debug,
 			VisualEffect = "ProjectileFlight",
 		})
-		self.Sequence.Cleaner:Add(knife)
 
 		knife.Hit:Connect(function(target: types.Character)
 			CombatService:Attack({
@@ -77,6 +76,7 @@ local function shootVolley(self: types.Skill, aimPoint: Vector3)
 				Info = self.Data.AttackInfo,
 			})
 		end)
+
 		knife:Start()
 	end
 end

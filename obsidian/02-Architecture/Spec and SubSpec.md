@@ -13,7 +13,7 @@ A **spec** is a character loadout: a list of skills, key binds, a skin (animatio
 
 ## UI metadata
 
-The public config also carries display metadata: `Rarity` (a code from `src/shared/configs/Rarity.luau`), `InventoryIcon` and `HudIcon` (asset ids, optional) and `Description` (a Roblox RichText string). Both configs are under `src/shared`, so the client requires them directly — nothing is replicated through Proxy. `Rarity` maps a code to `{ Name, Color, Order }` and is auto-loaded by `ConfigsService`.
+The public config also carries display metadata: `Rarity` (a code from `src/shared/configs/Rarity.luau`), `InventoryIcon` and `HudIcon` (asset ids, optional) and `Description` (a Roblox RichText string). Both configs are under `src/shared`, so the client requires them directly — nothing is replicated through Proxy. `Rarity` maps a code to `{ Name, Color, Order }`, where `Color` is either a `Color3` or a `ColorSequence`; the inventory card renders that value on both its border and its fill. Each skin config carries its own `Rarity` code, which overrides the `None` skin's value through the recursive merge in `Skins/init.luau`.
 
 Equipping goes through `SetSpecSlot { Slot, SpecName? }` and `SetSkin { SpecName, SkinName? }`. The server resolves ownership by name with `SpecModule:GetSpecIdByName`, validates the slot, and refuses to clear the main `Spec` slot — the empty state is the `Standless` spec. Clearing `SubSpec` uses `SpecModule:ClearSlot("SubSpec")`; clearing a skin uses `SkinModule:EquipSkin(name, "None")`.
 

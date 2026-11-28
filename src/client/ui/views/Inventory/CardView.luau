@@ -11,9 +11,7 @@ const CardView = function(
 	props: {
 		Name: UsedAs<string>,
 		Icon: UsedAs<string>,
-		RarityColor: UsedAs<Color3>,
-		Equipped: UsedAs<boolean>,
-		Selected: UsedAs<boolean>,
+		RarityColor: Color3 | ColorSequence,
 		OnClick: () -> (),
 	}
 )
@@ -21,20 +19,34 @@ const CardView = function(
 		return use(props.Icon) ~= ""
 	end)
 
-	const strokeColor = scope:Computed(function(use)
-		return if use(props.Selected) or use(props.Equipped)
-			then Color3.fromRGB(0, 230, 118)
-			else use(props.RarityColor)
-	end)
+	const rarityGradient = if typeof(props.RarityColor) == "ColorSequence"
+		then props.RarityColor :: ColorSequence
+		else ColorSequence.new(props.RarityColor :: Color3)
+
+	const function darken(gradient: ColorSequence): ColorSequence
+		const function dark(keypoint: ColorSequenceKeypoint): Color3
+			return Color3.new(
+				keypoint.Value.R / 1.5,
+				keypoint.Value.G / 1.5,
+				keypoint.Value.B / 1.5
+			)
+		end
+
+		const stops = {}
+		for _, keypoint in gradient.Keypoints do
+			table.insert(stops, ColorSequenceKeypoint.new(keypoint.Time, dark(keypoint)))
+		end
+		return ColorSequence.new(stops)
+	end
+
+	const fillGradient = darken(rarityGradient)
 
 	return scope:Button(scope:New("ImageButton")({
 		Name = "Card",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		AutoButtonColor = false,
-		BackgroundColor3 = Color3.fromRGB(42, 36, 29),
-		BackgroundTransparency = 0.1,
-		BorderSizePixel = 0,
-		Image = props.Icon,
+		BackgroundTransparency = 1,
+		Image = "",
 		Position = UDim2.fromScale(0.5, 0.5),
 		ScaleType = Enum.ScaleType.Fit,
 		Size = UDim2.fromScale(0.161, 0.146),
@@ -44,16 +56,55 @@ const CardView = function(
 		end,
 
 		[Children] = {
-			scope:New("UIStroke")({
-				Name = "Rarity",
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Color = strokeColor,
-				Thickness = 2,
+			scope:New("Frame")({
+				Name = "RarityBorder",
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				BorderSizePixel = 0,
+				Size = UDim2.fromScale(1, 1),
+				ZIndex = 1,
+
+				[Children] = {
+					scope:New("UIGradient")({
+						Name = "RarityGradient",
+						Color = rarityGradient,
+					}),
+					scope:New("UICorner")({
+						Name = "Corner",
+						CornerRadius = UDim.new(0.01, 2),
+					}),
+				},
 			}),
 
-			scope:New("UICorner")({
-				Name = "Corner",
-				CornerRadius = UDim.new(0.01, 2),
+			scope:New("Frame")({
+				Name = "Fill",
+				BackgroundColor3 = Color3.fromRGB(42, 36, 29),
+				BackgroundTransparency = 0.1,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(2, 2),
+				Size = UDim2.new(1, -4, 1, -4),
+				ZIndex = 1,
+
+				[Children] = {
+					scope:New("UIGradient")({
+						Name = "RarityGradient",
+						Color = fillGradient,
+					}),
+					scope:New("UICorner")({
+						Name = "Corner",
+						CornerRadius = UDim.new(0.01, 2),
+					}),
+				},
+			}),
+
+			scope:New("ImageLabel")({
+				Name = "Icon",
+				BackgroundTransparency = 1,
+				Image = props.Icon,
+				Position = UDim2.fromOffset(2, 2),
+				ScaleType = Enum.ScaleType.Fit,
+				Size = UDim2.new(1, -4, 1, -4),
+				Visible = iconVisible,
+				ZIndex = 2,
 			}),
 
 			scope:New("TextLabel")({
@@ -69,6 +120,7 @@ const CardView = function(
 				Visible = scope:Computed(function(use)
 					return not use(iconVisible)
 				end),
+				ZIndex = 3,
 
 				[Children] = {
 					scope:New("UITextSizeConstraint")({
@@ -88,6 +140,7 @@ const CardView = function(
 				Text = props.Name,
 				TextColor3 = Color3.fromRGB(232, 232, 232),
 				TextScaled = true,
+				ZIndex = 3,
 
 				[Children] = {
 					scope:New("UITextSizeConstraint")({

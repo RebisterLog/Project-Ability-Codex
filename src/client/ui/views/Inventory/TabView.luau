@@ -14,7 +14,7 @@ export type Card = {
 	SpecName: string,
 	Icon: string,
 	Description: string,
-	RarityColor: Color3,
+	RarityColor: Color3 | ColorSequence,
 	Equipped: boolean,
 }
 
@@ -48,6 +48,11 @@ const TabView = function(
 		return cards[use(activeKey)]
 	end)
 
+	const selectedName = scope:Computed(function(use)
+		const card = use(selectedCard)
+		return if card then card.Name else ""
+	end)
+
 	const description = scope:Computed(function(use)
 		const card = use(selectedCard)
 		return if card then card.Description else ""
@@ -58,16 +63,49 @@ const TabView = function(
 		return if card then card.Icon else ""
 	end)
 
+	const selectedRarity = scope:Computed(function(use)
+		const card = use(selectedCard)
+		return if card then card.RarityColor else Color3.fromRGB(232, 232, 232)
+	end)
+
+	const function toGradient(color: Color3 | ColorSequence): ColorSequence
+		return if typeof(color) == "ColorSequence"
+			then color :: ColorSequence
+			else ColorSequence.new(color :: Color3)
+	end
+
+	const function darken(gradient: ColorSequence): ColorSequence
+		const stops = {}
+		for _, keypoint in gradient.Keypoints do
+			table.insert(
+				stops,
+				ColorSequenceKeypoint.new(
+					keypoint.Time,
+					Color3.new(
+						keypoint.Value.R / 1.5,
+						keypoint.Value.G / 1.5,
+						keypoint.Value.B / 1.5
+					)
+				)
+			)
+		end
+		return ColorSequence.new(stops)
+	end
+
+	const portraitGradient = scope:Computed(function(use)
+		return toGradient(use(selectedRarity))
+	end)
+
+	const portraitFill = scope:Computed(function(use)
+		return darken(use(portraitGradient))
+	end)
+
 	const cards = scope:ForPairs(props.Cards, function(use, cardScope, key, card)
 		return key,
 			CardView(cardScope, {
 				Name = card.Name,
 				Icon = if card.Icon ~= "" then card.Icon else "",
 				RarityColor = card.RarityColor,
-				Equipped = card.Equipped,
-				Selected = cardScope:Computed(function(use)
-					return use(activeKey) == key
-				end),
 				OnClick = function()
 					props.OnSelect(key)
 				end,
@@ -295,19 +333,44 @@ const TabView = function(
 				Size = UDim2.fromScale(0.157, 0.546),
 
 				[Children] = {
-					scope:New("UIStroke")({
-						Name = "Outline",
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Color3.fromRGB(232, 232, 232),
-						Thickness = 2,
+					scope:New("Frame")({
+						Name = "RarityBorder",
+						BackgroundColor3 = Color3.new(1, 1, 1),
+						BorderSizePixel = 0,
+						Size = UDim2.fromScale(1, 1),
+						ZIndex = 1,
+
+						[Children] = {
+							scope:New("UIGradient")({
+								Name = "RarityGradient",
+								Color = portraitGradient,
+							}),
+						},
+					}),
+					scope:New("Frame")({
+						Name = "Fill",
+						BackgroundColor3 = Color3.fromRGB(42, 36, 29),
+						BackgroundTransparency = 0.1,
+						BorderSizePixel = 0,
+						Position = UDim2.fromOffset(2, 2),
+						Size = UDim2.new(1, -4, 1, -4),
+						ZIndex = 2,
+
+						[Children] = {
+							scope:New("UIGradient")({
+								Name = "RarityGradient",
+								Color = portraitFill,
+							}),
+						},
 					}),
 					scope:New("ImageLabel")({
 						Name = "PortraitImage",
-						BackgroundColor3 = Color3.fromRGB(42, 36, 29),
-						BackgroundTransparency = 0.1,
+						BackgroundTransparency = 1,
 						Image = portraitIcon,
+						Position = UDim2.fromOffset(2, 2),
 						ScaleType = Enum.ScaleType.Fit,
-						Size = UDim2.fromScale(1, 1),
+						Size = UDim2.new(1, -4, 1, -4),
+						ZIndex = 10,
 
 						[Children] = {
 							scope:New("TextLabel")({
@@ -323,11 +386,34 @@ const TabView = function(
 								TextColor3 = Color3.fromRGB(150, 160, 170),
 								TextScaled = true,
 								Visible = portraitPlaceholderVisible,
+								ZIndex = 11,
 
 								[Children] = {
 									scope:New("UITextSizeConstraint")({
 										Name = "TextSizeCap",
 										MaxTextSize = 38,
+									}),
+								},
+							}),
+
+							scope:New("TextLabel")({
+								Name = "Name",
+								BackgroundColor3 = Color3.fromRGB(42, 36, 29),
+								BackgroundTransparency = 0.15,
+								FontFace = Font.new(
+									"rbxasset://fonts/families/RobotoCondensed.json"
+								),
+								Position = UDim2.fromScale(0.06, 0.82),
+								Size = UDim2.fromScale(0.88, 0.16),
+								Text = selectedName,
+								TextColor3 = Color3.fromRGB(232, 232, 232),
+								TextScaled = true,
+								ZIndex = 11,
+
+								[Children] = {
+									scope:New("UITextSizeConstraint")({
+										Name = "TextSizeCap",
+										MaxTextSize = 40,
 									}),
 								},
 							}),

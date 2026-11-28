@@ -9,6 +9,8 @@ const loopedAnimation = Helpers.loopedAnimation
 const sound = Helpers.sound
 
 const None = {
+	Rarity = "Common",
+
 	Animations = {
 		SendoHamon = actionAnimation(Animations.SendoHamon),
 		YellowOverdrive = actionAnimation(Animations.YellowOverdrive),

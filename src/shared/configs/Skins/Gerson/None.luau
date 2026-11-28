@@ -10,6 +10,8 @@ const actionAnimation = Helpers.actionAnimation
 const sound = Helpers.sound
 
 const None = {
+	Rarity = "Common",
+
 	Animations = {
 		-- Movement
 		Idle = {

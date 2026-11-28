@@ -13,7 +13,7 @@
 
 ## Метаданные для UI
 
-Публичный конфиг также хранит данные для отображения: `Rarity` (код из `src/shared/configs/Rarity.luau`), `InventoryIcon` и `HudIcon` (id ассетов, необязательные) и `Description` (строка Roblox RichText). Оба конфига лежат в `src/shared`, поэтому клиент требует их напрямую — через Proxy ничего не реплицируется. `Rarity` сопоставляет код с `{ Name, Color, Order }` и автоматически загружается `ConfigsService`.
+Публичный конфиг также хранит данные для отображения: `Rarity` (код из `src/shared/configs/Rarity.luau`), `InventoryIcon` и `HudIcon` (id ассетов, необязательные) и `Description` (строка Roblox RichText). Оба конфига лежат в `src/shared`, поэтому клиент требует их напрямую — через Proxy ничего не реплицируется. `Rarity` сопоставляет код с `{ Name, Color, Order }`, где `Color` — это `Color3` либо `ColorSequence`; инвентарная карточка отрисовывает это значение и на обводке, и на заливке. Каждый конфиг скина несёт собственный код `Rarity`, который перекрывает значение скина `None` через рекурсивное слияние в `Skins/init.luau`.
 
 Экипировка идёт через пакеты `SetSpecSlot { Slot, SpecName? }` и `SetSkin { SpecName, SkinName? }`. Сервер проверяет владение по имени через `SpecModule:GetSpecIdByName`, валидирует слот и запрещает очищать основной слот `Spec` — пустое состояние это спек `Standless`. Снятие `SubSpec` вызывает `SpecModule:ClearSlot("SubSpec")`, снятие скина — `SkinModule:EquipSkin(name, "None")`.
 

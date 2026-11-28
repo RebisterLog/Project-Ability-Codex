@@ -8,6 +8,7 @@ const PlayerData = require(ReplicatedStorage.shared.schemas.PlayerData)
 const GameData = require(ReplicatedStorage.shared.schemas.GameData)
 const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Specs = require(ReplicatedStorage.shared.configs.Specs)
+const Skins = require(ReplicatedStorage.shared.configs.Skins)
 const Rarity = require(ReplicatedStorage.shared.configs.Rarity)
 
 const Router = require(script.Parent.Parent.utils.Router)
@@ -23,9 +24,9 @@ type DefaultProps = {
 	GameProxy: Proxy.ProxyTab<GameData.GameData>,
 }
 
-const function rarityColor(code: string): Color3
+const function rarityColor(code: string): Color3 | ColorSequence
 	const info = Rarity[code]
-	return if info then info.Color else Color3.fromRGB(232, 232, 232)
+	return if info then info.Color else Rarity.Common.Color
 end
 
 return function(scope: Fusion.Scope, props: DefaultProps, router: Router.Router)
@@ -126,12 +127,15 @@ return function(scope: Fusion.Scope, props: DefaultProps, router: Router.Router)
 				end
 			end
 
+			const skinConfig = Skins[skin.Spec] and Skins[skin.Spec][skin.Id]
+			const rarity = if skinConfig and skinConfig.Rarity then skinConfig.Rarity else "Common"
+
 			cards[id] = {
 				Name = skin.Id,
 				SpecName = skin.Spec,
 				Icon = info.InventoryIcon or "",
 				Description = info.Description or "",
-				RarityColor = rarityColor(info.Rarity),
+				RarityColor = rarityColor(rarity),
 				Equipped = specId ~= nil and equipped[specId] == skin.Id,
 			}
 		end

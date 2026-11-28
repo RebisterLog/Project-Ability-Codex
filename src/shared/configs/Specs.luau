@@ -32,6 +32,7 @@ const Specs = {
 		DisplayName = "Standless",
 		IsPublic = true,
 		Rarity = "Common",
+		InventoryIcon = "rbxassetid://105821804661852",
 
 		Binds = {
 			["Dash"] = Enum.KeyCode.C,
@@ -84,7 +85,8 @@ const Specs = {
 	["TheWorld"] = {
 		DisplayName = "The World",
 		IsPublic = true,
-		Rarity = "Common",
+		Rarity = "Rare",
+		InventoryIcon = "rbxassetid://91242904859237",
 
 		Binds = {
 			["Dash"] = Enum.KeyCode.C,
@@ -105,7 +107,7 @@ const Specs = {
 	["StarPlatinum"] = {
 		DisplayName = "Star Platinum",
 		IsPublic = true,
-		Rarity = "Common",
+		Rarity = "Rare",
 
 		Binds = {
 			["Dash"] = Enum.KeyCode.C,
@@ -126,7 +128,7 @@ const Specs = {
 		Type = "SubSpec",
 		DisplayName = "Jonathan Hamon",
 		IsPublic = true,
-		Rarity = "Common",
+		Rarity = "Epic",
 
 		Palette = {
 			BackgroundColor = Color3.fromHex("#423621"),
