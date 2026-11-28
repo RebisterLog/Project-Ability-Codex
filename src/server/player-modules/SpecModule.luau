@@ -182,14 +182,31 @@ function SpecModule.Rebind(
 	skillId: string,
 	value: string
 )
-	if not self:GetSpecIdByName(specName) then return end
+	const function reject(reason: string)
+		Crane.Utils.Log(
+			script.Name,
+			`RebindSkill rejected ({specName}/{skillId}/{value}): {reason}`,
+			"warn"
+		)
+	end
+
+	if not self:GetSpecIdByName(specName) then
+		reject("spec not owned")
+		return
+	end
 
 	const bind = toBind(value)
-	if not bind then return end
+	if not bind then
+		reject("bind not allowed")
+		return
+	end
 
 	const specService = Crane:GetService("SpecService")
 	const specData = specService:GetSpecData({ Id = specName, Skin = "None" })
-	if not specData or not specData.Skills[skillId] then return end
+	if not specData or not specData.Skills[skillId] then
+		reject("skill not in spec")
+		return
+	end
 
 	const source = self.playerProxy()
 	const saved = table.clone((source.SpecBinds and source.SpecBinds[specName]) or {})
@@ -206,7 +223,15 @@ function SpecModule.Rebind(
 	const skill = if liveSpec and liveSpec.Data.Id == specName
 		then liveSpec.Skills[skillId]
 		else nil
-	if skill then skill:SetBind(bind) end
+	if skill then
+		skill:SetBind(bind)
+	else
+		Crane.Utils.Log(
+			script.Name,
+			`RebindSkill saved for {specName}/{skillId} but the spec is not equipped`,
+			"warn"
+		)
+	end
 end
 
 --- The id of the owned spec by its config name, if the player owns it.
