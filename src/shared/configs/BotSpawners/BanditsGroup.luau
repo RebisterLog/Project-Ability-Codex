@@ -14,5 +14,10 @@ return {
 			BotCharacter = "BasicWarrior",
 			Weight = 10,
 		},
+		{
+			Model = NPCFolder.JonathanJoestar,
+			BotCharacter = "JonathanJoestar",
+			Weight = 2,
+		},
 	},
 }
