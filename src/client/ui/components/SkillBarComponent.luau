@@ -134,6 +134,10 @@ return function(
 		end
 
 		const signature = table.concat(ordered, "|")
+			.. "|"
+			.. (specNameFor("Spec") or "")
+			.. "|"
+			.. (specNameFor("SubSpec") or "")
 		if signature == cellSignature then return end
 		cellSignature = signature
 
@@ -240,11 +244,9 @@ return function(
 			if not rebindingKey then return end
 
 			const bind = inputBind(input)
-			if not bind then return end
-
 			const descriptor = peek(cells)[rebindingKey]
 			cancelRebind()
-			if not descriptor then return end
+			if not bind or not descriptor then return end
 
 			Crane:GetPacket("RebindSkill").send({
 				SpecName = descriptor.SpecName,
