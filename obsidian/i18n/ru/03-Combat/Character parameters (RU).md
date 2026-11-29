@@ -22,7 +22,7 @@ mod:Destroy() -- освободить слой
 | `NoCollision` | Отключение коллизий персонажа. |
 | `CastingSkill` | Активный каст (устанавливается `Skill.Activate` на всё время применения). |
 | `CooldownMultiplier`, `DamageMultiplier`, `DamageReceivalMultiplier`, `HealMultiplier` | Множители (используют `MultParser`). |
-| `NoRotate`, `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoSkillCast`, `NoDeath`, `DamageHold`, `HamonCharge` | Другие часто используемые флаги и состояние. |
+| `NoRotate`, `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoSkillCast`, `NoDeath`, `DamageHold`, `HamonCharge`, `KnivesCharge`, `BloodCharge` | Другие часто используемые флаги и состояние. `BloodCharge` тратится скиллами Vampier; `specs/Vampier.luau` восстанавливает 1 HP за 1 заряд (20 урона стоят 20 заряда, независимо от MaxHealth), не более 5 HP за тик 0.5 с. |
 
 Для ограничения скорости каста используйте `Enums.CastSpeed.Medium`, а не числовой литерал. Другие хелперы: `SetParameterValue`, `RefreshParameter`, `WatchParameter`.
 

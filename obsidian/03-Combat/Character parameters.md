@@ -22,7 +22,7 @@ Layering: `LowestParser` for `MaxWalkSpeed`/`MaxJumpPower`, `HighestParser` for 
 | `CastingSkill` | Active cast lock (last wins). |
 | `CooldownMultiplier`, `DamageMultiplier`, `DamageReceivalMultiplier`, `HealMultiplier` | Multiplicative modifiers. |
 | `Ragdoll`, `Restrain`, `NoCollision`, `NoRotate` | State overrides. |
-| `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoSkillCast`, `NoDeath`, `DamageHold`, `HamonCharge` | Other flags/counters. |
+| `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoSkillCast`, `NoDeath`, `DamageHold`, `HamonCharge`, `KnivesCharge`, `BloodCharge` | Other flags/counters. `BloodCharge` is spent by Vampier skills; `specs/Vampier.luau` restores 1 HP per 1 Blood spent (20 damage costs 20 charge, independent of MaxHealth), at most 5 HP per 0.5 s tick. |
 
 Other helpers: `SetParameterValue`, `RefreshParameter`, `WatchParameter`. Use `Enums.CastSpeed.Medium` (not a literal) for cast-time speed caps.
 
