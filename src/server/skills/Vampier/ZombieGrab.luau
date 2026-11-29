@@ -33,8 +33,12 @@ const Enums = require(ServerScriptService.server.Enums)
 const Sequencer = require(ReplicatedStorage.shared.packages.Sequencer)
 const types = require(ServerScriptService.server.types)
 
+const BLOOD_COST = 50
+
 const Skill: types.SkillData = {
 	DisplayName = "ZombieGrab",
+	ChargeId = "BloodCharge",
+	ChargeCost = BLOOD_COST,
 	Cooldown = 0,
 	UseCooldown = 12,
 	SkillCharacters = { "Grab", "Stun", "IgnoreBlock", "Debuff" },
@@ -59,6 +63,10 @@ const function prepareZombie(self)
 		part.CanTouch = false
 		part.CastShadow = false
 	end
+
+	-- The service recursively assigns the group to the whole model, so an
+	-- authored "Default" group on a swapped asset cannot collide with the caster.
+	Crane:GetService("CollisionService"):SetCollisionGroup("NoCollision", zombie)
 
 	const controller = zombie:FindFirstChildOfClass("AnimationController")
 		or Instance.new("AnimationController")
@@ -123,7 +131,7 @@ function Skill.onInit(self)
 					seq.Cleaner:Add(align)
 					self.Align = align
 
-					const spawnCFrame = root.CFrame * CFrame.new(0, 0, -3)
+					const spawnCFrame = root.CFrame * CFrame.new(0, 0, -6)
 					zombie:PivotTo(spawnCFrame)
 
 					-- Hold the summon point without dragging the caster: reaction
@@ -185,7 +193,7 @@ function Skill.onInit(self)
 			},
 
 			{
-				15,
+				30,
 				function(seq: Sequencer.Sequencer)
 					-- Once a target is held the zombie is only a visual part of
 					-- the victim: stop querying and stop steering it.
@@ -302,7 +310,7 @@ function Skill.onInit(self)
 						end)
 					end
 				end,
-				46,
+				40,
 			},
 
 			{
@@ -355,7 +363,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const paid, _ = CombatService:ConsumeCharge(self.Character, "BloodCharge", 50)
+	const paid, _ = CombatService:ConsumeCharge(
+		self.Character,
+		"BloodCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	if not paid then return end
 
 	self:SetCooldown(self.Data.UseCooldown)

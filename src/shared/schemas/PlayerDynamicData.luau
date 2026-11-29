@@ -12,6 +12,8 @@ type SkillData = {
 		Enabled: boolean,
 		AimRequired: boolean,
 		Toggle: boolean,
+		ChargeId: string,
+		ChargeCost: number,
 	},
 }
 

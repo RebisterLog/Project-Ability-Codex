@@ -33,6 +33,8 @@ const BurnInfo = {
 
 const Skill: types.SkillData = {
 	DisplayName = "Pluck&Luck",
+	ChargeId = "HamonCharge",
+	ChargeCost = BURN_COST,
 	Cooldown = 15,
 	BaseSpec = "JonathanHamon",
 	SkillCharacters = {
@@ -229,7 +231,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const charged, _ = CombatService:ConsumeCharge(self.Character, "HamonCharge", BURN_COST)
+	const charged, _ = CombatService:ConsumeCharge(
+		self.Character,
+		"HamonCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	self.Burn = if charged then BurnInfo else nil
 
 	if self.Sequence then

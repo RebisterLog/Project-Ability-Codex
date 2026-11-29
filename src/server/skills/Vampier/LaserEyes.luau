@@ -32,9 +32,12 @@ const SWEEP_END_FRAME = 60
 const FINAL_FRAME = 65
 const START_PITCH = -45
 const END_PITCH = 90
+const BLOOD_COST = 15
 
 const Skill: types.SkillData = {
 	DisplayName = "LaserEyes",
+	ChargeId = "BloodCharge",
+	ChargeCost = BLOOD_COST,
 	Cooldown = 0,
 	UseCooldown = 8,
 
@@ -168,7 +171,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const paid, _ = CombatService:ConsumeCharge(self.Character, "BloodCharge", 15)
+	const paid, _ = CombatService:ConsumeCharge(
+		self.Character,
+		"BloodCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	if not paid then return end
 
 	self:SetCooldown(self.Data.UseCooldown)

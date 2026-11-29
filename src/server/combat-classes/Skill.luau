@@ -31,6 +31,8 @@ function Skill.new(character: types.Character, spec: types.Spec, data: types.Ski
 				Bind = Enum.KeyCode.Unknown,
 				AimRequired = data.AimRequired == true,
 				Toggle = data.Toggle == true,
+				ChargeId = data.ChargeId or "",
+				ChargeCost = data.ChargeCost or 0,
 			},
 		}),
 	}, Skill) :: types.Skill

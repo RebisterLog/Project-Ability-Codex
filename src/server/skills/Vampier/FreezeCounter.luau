@@ -45,6 +45,8 @@ const END_LAG = 30
 
 const Skill: types.SkillData = {
 	DisplayName = "FreezeCounter",
+	ChargeId = "BloodCharge",
+	ChargeCost = BLOOD_COST,
 	BaseSpec = "Vampier",
 	Cooldown = 0,
 	UseCooldown = 20,
@@ -340,7 +342,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const paid, _ = CombatService:ConsumeCharge(self.Character, "BloodCharge", BLOOD_COST)
+	const paid, _ = CombatService:ConsumeCharge(
+		self.Character,
+		"BloodCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	if not paid then return end
 
 	self:SetCooldown(self.Data.UseCooldown)
