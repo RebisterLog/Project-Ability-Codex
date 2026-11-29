@@ -41,7 +41,7 @@ const Spec = {
 
 			-- Charge is paid for HP actually restored: heal multipliers, the
 			-- MaxHealth clamp and NoDeath alter the requested amount.
-			const healed = humanoid.Health - before
+			const healed = (humanoid.Health - before) * 2
 			if healed <= 0 then return end
 
 			CombatService:ConsumeCharge(character, "BloodCharge", math.min(healed, blood))

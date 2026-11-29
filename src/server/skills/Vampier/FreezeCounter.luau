@@ -42,6 +42,8 @@ const START_HIT_FRAME = 30
 const FINAL_FRAME = 45
 const COUNTER_WINDOW = 45
 const END_LAG = 30
+const COUNTER_PUSH = 10
+const COUNTER_LIFT = 65
 
 const Skill: types.SkillData = {
 	DisplayName = "FreezeCounter",
@@ -81,13 +83,13 @@ const Skill: types.SkillData = {
 
 		Knockback = {
 			Direction = { Mode = "AwayFromAttacker" },
-			Push = 40,
-			Lift = 50,
+			Push = COUNTER_PUSH,
+			Lift = COUNTER_LIFT,
 			Hold = 0.1,
 		},
 
 		Ragdoll = {
-			Duration = Enums.Ragdoll.Medium,
+			Duration = Enums.Ragdoll.Heavy,
 		},
 
 		Stun = {

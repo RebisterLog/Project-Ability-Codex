@@ -35,6 +35,12 @@ const types = require(ServerScriptService.server.types)
 
 const BLOOD_COST = 50
 
+-- Stop() is idempotent, so this is safe from Activate, Interrupt and onDestroy.
+const function stopSequences(self)
+	if self.Sequence then self.Sequence:Stop() end
+	if self.ZombieSequence then self.ZombieSequence:Stop() end
+end
+
 const Skill: types.SkillData = {
 	DisplayName = "ZombieGrab",
 	ChargeId = "BloodCharge",
@@ -42,6 +48,10 @@ const Skill: types.SkillData = {
 	Cooldown = 0,
 	UseCooldown = 12,
 	SkillCharacters = { "Grab", "Stun", "IgnoreBlock", "Debuff" },
+	Checks = {
+		IsGrounded = true,
+	},
+	onDestroy = stopSequences,
 }
 
 -- Clone once per cast and strip every physical interaction up front. The
@@ -108,6 +118,10 @@ function Skill.onInit(self)
 					self.Align = nil
 					self.PositionAlign = nil
 
+					-- Armor belongs to the zombie sequence: the short cast
+					-- sequence stops on grab and would drop it immediately.
+					seq.Cleaner:Add(CombatService:AddArmor(character))
+
 					const zombie, zombieRoot = prepareZombie(self)
 
 					const casterAttachment = Instance.new("Attachment")
@@ -131,7 +145,7 @@ function Skill.onInit(self)
 					seq.Cleaner:Add(align)
 					self.Align = align
 
-					const spawnCFrame = root.CFrame * CFrame.new(0, 0, -6)
+					const spawnCFrame = root.CFrame * CFrame.new(0, 0, -15)
 					zombie:PivotTo(spawnCFrame)
 
 					-- Hold the summon point without dragging the caster: reaction
@@ -363,6 +377,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
+
+	-- Clear any stale Playing/Paused sequence before paying: Play() silently
+	-- no-ops on a running sequence, which would strand Active and CastingSkill.
+	stopSequences(self)
+
 	const paid, _ = CombatService:ConsumeCharge(
 		self.Character,
 		"BloodCharge",
@@ -372,23 +391,13 @@ function Skill.Activate(self)
 
 	self:SetCooldown(self.Data.UseCooldown)
 
-	if
-		self.ZombieSequence and (self.ZombieSequence:IsPlaying() or self.ZombieSequence:IsPaused())
-	then
-		self.ZombieSequence:Stop()
-	end
-	if self.Sequence and (self.Sequence:IsPlaying() or self.Sequence:IsPaused()) then
-		self.Sequence:Stop()
-	end
-
 	self.ZombieSequence:Play()
 	self.Sequence:Play()
 	self.Sequence:Await()
 end
 
 function Skill.Interrupt(self)
-	if self.Sequence then self.Sequence:Stop() end
-	if self.ZombieSequence then self.ZombieSequence:Stop() end
+	stopSequences(self)
 end
 
 return Skill

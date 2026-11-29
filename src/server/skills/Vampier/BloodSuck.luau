@@ -36,27 +36,32 @@ const types = require(ServerScriptService.server.types)
 const PRECAST_FRAMES = 15
 const DASH_END_FRAME = 45
 const FINAL_FRAME = 50
+const THROW_PUSH = 10
+const THROW_LIFT = 65
 
 const Skill: types.SkillData = {
 	DisplayName = "BloodSuck",
 	Cooldown = 6,
 
-	SkillCharacters = { "Hit", "Grab", "PerfectBlockable", "ComboStarter" },
+	SkillCharacters = { "Hit", "Grab", "IgnoreBlock", "ComboStarter" },
 
 	AttackInfo = {
 		Priority = Enums.IFrames.True,
 		Damage = 8,
 		Block = {
 			Blockable = false,
-			PerfectBlockable = true,
+			PerfectBlockable = false,
 			BlockBreak = false,
 			BlockCancel = false,
-			BlockIgnore = false,
+			BlockIgnore = true,
+		},
+		Ragdoll = {
+			Duration = Enums.Ragdoll.Light,
 		},
 		Knockback = {
 			Direction = { Mode = "AwayFromAttacker" },
-			Push = 25,
-			Lift = 55,
+			Push = THROW_PUSH,
+			Lift = THROW_LIFT,
 			Hold = 0.15,
 		},
 		Stun = {

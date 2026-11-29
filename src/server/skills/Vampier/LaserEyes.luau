@@ -27,9 +27,9 @@ const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Enums = require(ServerScriptService.server.Enums)
 const types = require(ServerScriptService.server.types)
 
-const SWEEP_START_FRAME = 30
-const SWEEP_END_FRAME = 60
-const FINAL_FRAME = 65
+const SWEEP_START_FRAME = 45
+const SWEEP_END_FRAME = 55
+const FINAL_FRAME = 60
 const START_PITCH = -45
 const END_PITCH = 90
 const BLOOD_COST = 15
