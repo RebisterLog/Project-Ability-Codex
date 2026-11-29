@@ -22,6 +22,8 @@ Everything else is private skill data: `ComboCooldown`, `DashProperties`, `PreBa
 
 In practice `Cooldown` is optional: skills that start their cooldown manually — `Knives` on a `KnivesCharge` spend and `DistanceSlam` on every cast, even when no enemy is in range — declare `Cooldown = 0` and call `self:SetCooldown(20)` themselves. Other optional skill-data fields used by current skills are `AimRequired`, `UseCooldown`, `SearchRadius`, `Hitbox`, `BarrageInfo`, `PostBarrageInfo` and `ProjectileData`. These are typed metadata that the skills read themselves; the engine does not enforce them. Discrete knife charges are an ordinary entry in `shared/configs/Charges.luau` and are spent through `CombatService:GetCharge/ConsumeCharge`, not a separate ammo system.
 
+Resource skills also declare `ChargeId` and `ChargeCost` (e.g. `HamonCharge` / 25). `Skill.new` publishes both in the replicated `SkillData.Parameters`, the skill spends charge through `self.Proxy().Parameters.ChargeCost`, and the client `ChargesComponent` uses them to draw requirement marks and the insufficient-charge warning. Skills with continuous drain (`YellowOverdrive`) declare no fixed cost and get no mark.
+
 `SkillCharacters` values are an enum, not free text. Prefer the canonical `"PerfectBlock"` and `"BlockBreak"`; the aliases `PerfectBlockable` / `BlockBreaker` are legacy. `OnlyForStand` is a `Tag`, not a SkillCharacter.
 
 ## File header convention
