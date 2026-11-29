@@ -54,5 +54,6 @@ return {
 		Run = 25,
 		Fast = 32,
 		Flash = 48,
+		Lunge = 80,
 	},
 }

@@ -124,6 +124,20 @@ const Specs = {
 		},
 	},
 
+	["Vampier"] = {
+		Type = "SubSpec",
+		DisplayName = "Vampier",
+		IsPublic = true,
+		Rarity = "Epic",
+
+		Binds = {
+			["BloodSuck"] = Enum.KeyCode.J,
+			["LaserEyes"] = Enum.KeyCode.K,
+			["FreezeCounter"] = Enum.KeyCode.V,
+			["ZombieGrab"] = Enum.KeyCode.U,
+		},
+	},
+
 	["JonathanHamon"] = {
 		Type = "SubSpec",
 		DisplayName = "Jonathan Hamon",
