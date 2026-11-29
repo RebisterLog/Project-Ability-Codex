@@ -28,6 +28,7 @@ export type CharacterParameters = {
 	MaxJumpPower: number,
 	HamonCharge: ChargeState.Snapshot,
 	KnivesCharge: ChargeState.Snapshot,
+	BloodCharge: ChargeState.Snapshot,
 	-- Id of the skill holding the server's global cast lock, "" when idle.
 	-- Lets the client refuse to predict a dash while a different skill casts.
 	CastingSkill: string,
@@ -65,6 +66,7 @@ return {
 			MaxJumpPower = 4096,
 			HamonCharge = ChargeState.Snapshot(ChargeConfigs.HamonCharge.Default),
 			KnivesCharge = ChargeState.Snapshot(ChargeConfigs.KnivesCharge.Default),
+			BloodCharge = ChargeState.Snapshot(ChargeConfigs.BloodCharge.Default),
 			CastingSkill = "",
 		},
 		Blocking = false,

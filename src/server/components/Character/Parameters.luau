@@ -140,6 +140,12 @@ return {
 		Replicate = ChargeState.Snapshot,
 	},
 
+	BloodCharge = {
+		Default = table.clone(ChargeConfigs.BloodCharge.Default),
+		Parser = LastParser,
+		Replicate = ChargeState.Snapshot,
+	},
+
 	SeveredLimbs = {
 		Default = {},
 		Parser = SeveredParser,

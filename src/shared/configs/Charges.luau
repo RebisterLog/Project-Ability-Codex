@@ -31,9 +31,24 @@ const Configs = {
 			HoldSeconds = 0,
 		},
 	},
+
+	-- Vampier: only earned from skills and spent on them / on healing missing HP.
+	BloodCharge = {
+		Default = {
+			Amount = 100,
+			LastGainAt = 0,
+			Filling = false,
+			FillStartedAt = 0,
+			FillStartAmount = 0,
+			Max = 100,
+			FillRate = 0,
+			DecayRate = 0,
+			HoldSeconds = 0,
+		},
+	},
 }
 
-export type ChargeId = "HamonCharge" | "KnivesCharge"
+export type ChargeId = "HamonCharge" | "KnivesCharge" | "BloodCharge"
 export type State = ChargeState.State
 
 return Configs
