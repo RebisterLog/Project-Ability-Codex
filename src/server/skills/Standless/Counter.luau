@@ -46,9 +46,6 @@ const Skill: types.SkillData = {
 	SkillCharacters = {
 		"Counter",
 		"Defense",
-		"IgnoreBlock",
-		"BlockBreaker",
-		"ComboStarter",
 	},
 
 	-- how long (in frames) incoming hits can still be countered
