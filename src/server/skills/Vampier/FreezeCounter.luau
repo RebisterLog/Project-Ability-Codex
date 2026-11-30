@@ -56,9 +56,6 @@ const Skill: types.SkillData = {
 	SkillCharacters = {
 		"Counter",
 		"Defense",
-		"IgnoreBlock",
-		"BlockBreaker",
-		"ComboStarter",
 	},
 
 	-- how long (in frames) incoming hits can still be countered
@@ -151,16 +148,19 @@ function Skill.onInit(self)
 						Speed = seq.Speed,
 					})
 
+					-- World-point flashes driven by ForgeVFX.
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						UUID = burstUUID,
 						Particle = self:GetAsset("Models/CounterBurst"),
 						Origin = RootPart,
+						UseForge = true,
 					})
 
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						UUID = frostUUID,
 						Particle = self:GetAsset("Models/CounterFrost"),
 						Origin = target.RootPart,
+						UseForge = true,
 					})
 
 					seq.Cleaner:Add(function()
@@ -260,9 +260,10 @@ function Skill.onInit(self)
 						Speed = seq.Speed,
 					})
 
-					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+					-- Aura rides the caster for the whole counter window.
+					VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
 						UUID = auraUUID,
-						Particle = self:GetAsset("Models/CounterAura"),
+						Template = self:GetAsset("Models/CounterAura"),
 						Origin = RootPart,
 					})
 
@@ -276,7 +277,7 @@ function Skill.onInit(self)
 					seq.Cleaner:Add(function()
 						VFXService:StopEffect(
 							Players:GetPlayers(),
-							"EmitParticle",
+							"ForgeVFXHold",
 							{ UUID = auraUUID }
 						)
 					end)

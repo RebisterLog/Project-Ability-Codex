@@ -33,8 +33,6 @@ const Enums = require(ServerScriptService.server.Enums)
 const Sequencer = require(ReplicatedStorage.shared.packages.Sequencer)
 const types = require(ServerScriptService.server.types)
 
-const BLOOD_COST = 50
-
 -- Stop() is idempotent, so this is safe from Activate, Interrupt and onDestroy.
 const function stopSequences(self)
 	if self.Sequence then self.Sequence:Stop() end
@@ -43,11 +41,8 @@ end
 
 const Skill: types.SkillData = {
 	DisplayName = "ZombieGrab",
-	ChargeId = "BloodCharge",
-	ChargeCost = BLOOD_COST,
-	Cooldown = 0,
-	UseCooldown = 12,
-	SkillCharacters = { "Grab", "Stun", "IgnoreBlock", "Debuff" },
+	Cooldown = 15,
+	SkillCharacters = { "Stun", "IgnoreBlock" },
 	Checks = {
 		IsGrounded = true,
 	},
@@ -179,10 +174,18 @@ function Skill.onInit(self)
 							Animation = summonClip.Animation,
 						})
 					end)
+					const spawnUUID = os.clock()
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+						UUID = spawnUUID,
 						Particle = self:GetAsset("Models/ZombieSpawn"),
 						Origin = zombieRoot,
+						UseForge = true,
 					})
+					seq.Cleaner:Add(function()
+						VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
+							UUID = spawnUUID,
+						})
+					end)
 					VFXService:StartEffect(Players:GetPlayers(), "Sound", {
 						Origin = root,
 						Sound = self:GetAsset("Sounds/ZombieSpawn"),
@@ -222,7 +225,7 @@ function Skill.onInit(self)
 						Skill = self,
 						Caster = character,
 						Info = {
-							Size = Vector3.new(6, 6, 10),
+							Size = Vector3.new(12, 7, 12),
 							-- Half depth: the rear face stays 3 studs ahead of the zombie.
 							Offset = CFrame.new(0, 0, -8),
 							Origin = zombieRoot.CFrame,
@@ -309,14 +312,28 @@ function Skill.onInit(self)
 									Animation = victimClip.Animation,
 								})
 							end)
-							VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
-								Particle = self:GetAsset("Models/ZombieHold"),
+							const holdUUID = os.clock()
+							-- Hold aura follows the zombie, which is welded to the victim.
+							VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
+								UUID = holdUUID,
+								Template = self:GetAsset("Models/ZombieHold"),
 								Origin = zombieRoot,
 							})
+							const clawUUID = holdUUID + 1
 							VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+								UUID = clawUUID,
 								Particle = self:GetAsset("Models/ZombieClaw"),
 								Origin = target.RootPart,
+								UseForge = true,
 							})
+							seq.Cleaner:Add(function()
+								VFXService:StopEffect(Players:GetPlayers(), "ForgeVFXHold", {
+									UUID = holdUUID,
+								})
+								VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
+									UUID = clawUUID,
+								})
+							end)
 							VFXService:StartEffect(Players:GetPlayers(), "Sound", {
 								Origin = zombieRoot,
 								Sound = self:GetAsset("Sounds/ZombieClaw"),
@@ -331,10 +348,19 @@ function Skill.onInit(self)
 				140,
 				function(seq: Sequencer.Sequencer)
 					seq.Cleaner:Remove("Grab")
+					const zombieRoot = self.Zombie and self.Zombie.PrimaryPart :: BasePart?
+					if not zombieRoot then return end
+
+					const dissolveUUID = os.clock()
+					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+						UUID = dissolveUUID,
+						Particle = self:GetAsset("Models/ZombieDissolve"),
+						Origin = zombieRoot,
+						UseForge = true,
+					})
 					seq.Cleaner:Add(function()
-						VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
-							Particle = self:GetAsset("Models/ZombieDissolve"),
-							Origin = self.Zombie.PrimaryPart :: BasePart,
+						VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
+							UUID = dissolveUUID,
 						})
 					end)
 				end,
@@ -376,21 +402,8 @@ function Skill.onInit(self)
 end
 
 function Skill.Activate(self)
-	const CombatService = Crane:GetService("CombatService")
-
-	-- Clear any stale Playing/Paused sequence before paying: Play() silently
-	-- no-ops on a running sequence, which would strand Active and CastingSkill.
 	stopSequences(self)
-
-	const paid, _ = CombatService:ConsumeCharge(
-		self.Character,
-		"BloodCharge",
-		self.Proxy().Parameters.ChargeCost
-	)
-	if not paid then return end
-
-	self:SetCooldown(self.Data.UseCooldown)
-
+	
 	self.ZombieSequence:Play()
 	self.Sequence:Play()
 	self.Sequence:Await()

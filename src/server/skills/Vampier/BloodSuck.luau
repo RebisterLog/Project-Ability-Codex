@@ -33,17 +33,17 @@ const DashMovement = require(ReplicatedStorage.shared.DashMovement)
 const ChargeConfigs = require(ReplicatedStorage.shared.configs.Charges)
 const types = require(ServerScriptService.server.types)
 
-const PRECAST_FRAMES = 15
-const DASH_END_FRAME = 45
-const FINAL_FRAME = 50
+const PRECAST_FRAMES = 25
+const DASH_END_FRAME = 55
+const FINAL_FRAME = 60
 const THROW_PUSH = 10
 const THROW_LIFT = 65
 
 const Skill: types.SkillData = {
-	DisplayName = "BloodSuck",
-	Cooldown = 6,
+	DisplayName = "Blood Drain",
+	Cooldown = 8,
 
-	SkillCharacters = { "Hit", "Grab", "IgnoreBlock", "ComboStarter" },
+	SkillCharacters = { "Hit", "IgnoreBlock", "ComboStarter" },
 
 	AttackInfo = {
 		Priority = Enums.IFrames.True,
@@ -56,17 +56,17 @@ const Skill: types.SkillData = {
 			BlockIgnore = true,
 		},
 		Ragdoll = {
-			Duration = Enums.Ragdoll.Light,
+			Duration = Enums.Ragdoll.Medium,
 		},
 		Knockback = {
 			Direction = { Mode = "AwayFromAttacker" },
 			Push = THROW_PUSH,
 			Lift = THROW_LIFT,
-			Hold = 0.15,
+			Hold = 0.1,
 		},
 		Stun = {
 			Priority = Enums.Stun.Medium,
-			Duration = 0.6,
+			Duration = Enums.StunTime.Light,
 		},
 	},
 }
@@ -109,6 +109,7 @@ function Skill.onInit(self)
 					const target = self.Target
 
 					-- Both fighters stay rooted while the grab animation plays.
+					seq.Cleaner:Add(character:AddParameter("NoRotate", true))
 					seq.Cleaner:Add(character:AddParameter("MaxWalkSpeed", Enums.CastSpeed.None))
 					seq.Cleaner:Add(character:AddParameter("MaxJumpPower", Enums.CastSpeed.None))
 
@@ -126,13 +127,19 @@ function Skill.onInit(self)
 					})
 
 					const burstUUID = os.clock()
+					-- One-shot burst at the grab point, driven by ForgeVFX.
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						UUID = burstUUID,
 						Particle = self:GetAsset("Models/BloodBurst"),
 						Origin = RootPart,
+						UseForge = true,
 					})
-					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
-						Particle = self:GetAsset("Models/BloodDrain"),
+
+					const drainUUID = os.clock()
+					-- Stream follows the victim for as long as the grab lasts.
+					VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
+						UUID = drainUUID,
+						Template = self:GetAsset("Models/BloodDrain"),
 						Origin = target.RootPart,
 					})
 
@@ -148,12 +155,15 @@ function Skill.onInit(self)
 						VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
 							UUID = burstUUID,
 						})
+						VFXService:StopEffect(Players:GetPlayers(), "ForgeVFXHold", {
+							UUID = drainUUID,
+						})
 					end)
 				end,
 			},
 
 			{
-				15,
+				180,
 				function()
 					self.Cleaner:Remove("Grab")
 					if not self.Target then return end
@@ -163,10 +173,16 @@ function Skill.onInit(self)
 						Victim = self.Target,
 						Info = AttackInfo,
 					})
+
+					CombatService:AddCharge(
+						character,
+						"BloodCharge",
+						ChargeConfigs.BloodCharge.Default.Max / 2
+					)
 				end,
 			},
 
-			{ 30 },
+			{ 190 },
 		},
 	}))
 
@@ -194,7 +210,7 @@ function Skill.onInit(self)
 					const mover = DashMovement.Apply(RootPart, direction)
 					-- Apply() reads the global Dash.Config.Speed; override it with a
 					-- sharp one-frame burst that the next frames taper down.
-					mover.Velocity.VectorVelocity = direction * Enums.CastSpeed.Lunge
+					mover.Velocity.VectorVelocity = direction * 150
 					self.Cleaner:Set("Mover", mover, "Destroy")
 					self.DashMover = mover
 					self.DashDirection = direction
@@ -215,9 +231,10 @@ function Skill.onInit(self)
 					})
 
 					const trailUUID = os.clock()
-					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+					-- Dash trail rides the moving caster's root.
+					VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
 						UUID = trailUUID,
-						Particle = self:GetAsset("Models/BloodTrail"),
+						Template = self:GetAsset("Models/BloodTrail"),
 						Origin = RootPart,
 					})
 
@@ -226,7 +243,7 @@ function Skill.onInit(self)
 							Character = character.instance,
 							Animation = dashClip.Animation,
 						})
-						VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
+						VFXService:StopEffect(Players:GetPlayers(), "ForgeVFXHold", {
 							UUID = trailUUID,
 						})
 					end)
@@ -265,35 +282,61 @@ function Skill.onInit(self)
 						},
 					})
 
+					-- Probe only: run the IFrames/Armor/Block hooks without
+					-- dealing damage or applying the throw's effects.
+					const probeInfo = table.clone(AttackInfo)
+					probeInfo.Damage = nil
+					probeInfo.Stun = nil
+					probeInfo.Ragdoll = nil
+					probeInfo.Knockback = nil
+					probeInfo.HitEffects = nil
+
 					for _, target in targets do
 						if self.Target then break end
 						if table.find(self.AlreadyHit, target) then continue end
 
-						self.Target = target
 						table.insert(self.AlreadyHit, target)
-						self.Cleaner:Set(
-							"Grab",
-							CombatService:CreateGrab(character, target, {
-								Victim = {
-									Bind = {
-										Part0 = RootPart,
-										Part1 = target.RootPart,
-										Offset = CFrame.new(0, 0, -3),
+
+						CombatService:Attack({
+							Attacker = character,
+							Victim = target,
+							Info = probeInfo,
+						}):andThen(function(Data: types.AttackData)
+							-- Armor keeps Success true but clears Continue.
+							if
+								not Data.State.Success
+								or not Data.State.Continue
+								or self.Target
+								or not seq:IsPlaying()
+							then
+								self.Target = nil
+								table.clear(self.AlreadyHit)
+								self.Cleaner:Remove("Grab")
+								stopDash(self)
+								seq:Stop()
+								return
+							end
+
+							self.Target = target
+							self.Cleaner:Set(
+								"Grab",
+								CombatService:CreateGrab(character, target, {
+									Victim = {
+										Bind = {
+											Part0 = RootPart,
+											Part1 = target.RootPart,
+											Offset = CFrame.new(0, 0, -3),
+										},
 									},
-								},
-							})
-						)
+								})
+							)
 
-						CombatService:AddCharge(
-							character,
-							"BloodCharge",
-							ChargeConfigs.BloodCharge.Default.Max
-								- CombatService:GetCharge(character, "BloodCharge")
-						)
+							stopDash(self)
+							seq:Stop()
+							self.GrabSequence:Play()
+						end)
 
-						stopDash(self)
-						seq:Stop()
-						self.GrabSequence:Play()
+						break -- nearest target only
 					end
 				end,
 				DASH_END_FRAME,
