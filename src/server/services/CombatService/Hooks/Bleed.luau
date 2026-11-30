@@ -66,7 +66,9 @@ return {
 			Data.Victim.OnTakeDamage:Fire(Data.Attacker, Data)
 		end)
 
-		task.delay(Bleed.Duration or 0, bleeding.Destroy, bleeding)
+		-- The delay must outlive the last interval tick: `Every` waits before the
+		-- first tick, so destroying at exactly Duration cancels the final tick.
+		task.delay((Bleed.Duration or 0) + Interval, bleeding.Destroy, bleeding)
 
 		return true
 	end,

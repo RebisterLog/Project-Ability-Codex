@@ -77,7 +77,9 @@ return {
 			Data.Victim.OnTakeDamage:Fire(Data.Attacker, Data)
 		end)
 
-		task.delay(Burn.Duration, burning.Destroy, burning)
+		-- The delay must outlive the last interval tick: `Every` waits before the
+		-- first tick, so destroying at exactly Duration cancels the final tick.
+		task.delay(Burn.Duration + Interval, burning.Destroy, burning)
 
 		return true
 	end,
