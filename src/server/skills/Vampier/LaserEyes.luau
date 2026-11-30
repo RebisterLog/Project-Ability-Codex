@@ -1,11 +1,11 @@
 --[=[ LASEREYES
 
    Blood-powered beam attack for the Vampier spec. Costs 15 Blood upfront,
-   then charges briefly before a 40-stud eye beam sweeps from -45 to +45
-   degrees. Each target is hit at most once per cast. The beam is replicated
-   with the existing VampierLaserEyes effect; movement correction is disabled
-   on the hitbox on purpose because Origin follows the sweeping beam, not the
-   caster's root.
+   then charges briefly before a 40-stud eye beam sweeps upward. Each target
+   is hit at most once per cast. The beam template is welded inside the
+   caster's head via ForgeVFXHold and removed with the cast; movement
+   correction is disabled on the hitbox because Origin follows the sweeping
+   beam, not the caster's root.
 
    ASSETS:
 
@@ -15,7 +15,7 @@
       LaserEyes : One-shot sound played on the charge-up frame.
    Models
       LaserGlow : Particle emitted at the caster's root on frame 0.
-      LaserBeam : Beam template passed to the VampierLaserEyes effect.
+      LaserBeam : Beam template welded inside the caster's head via ForgeVFXHold.
       LaserImpact : Hit particle played on every landed beam tick.
 
 ]=]
@@ -27,11 +27,11 @@ const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Enums = require(ServerScriptService.server.Enums)
 const types = require(ServerScriptService.server.types)
 
-const SWEEP_START_FRAME = 45
-const SWEEP_END_FRAME = 55
+const SWEEP_START_FRAME = 30
+const SWEEP_END_FRAME = 60
 const FINAL_FRAME = 60
-const START_PITCH = -45
-const END_PITCH = 90
+const START_PITCH = -10
+const END_PITCH = 45
 const BLOOD_COST = 15
 
 const Skill: types.SkillData = {
@@ -75,13 +75,15 @@ function Skill.onInit(self)
 					end)
 
 					self.GlowUUID = os.clock()
-					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+					-- Welded to the caster's root so the eye glow follows them.
+					VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
 						UUID = self.GlowUUID,
-						Particle = self:GetAsset("Models/LaserGlow"),
+						Template = self:GetAsset("Models/LaserGlow"),
 						Origin = RootPart,
+						Offset = CFrame.new(0, 1.4, 0),
 					})
 					seq.Cleaner:Add(function()
-						VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", {
+						VFXService:StopEffect(Players:GetPlayers(), "ForgeVFXHold", {
 							UUID = self.GlowUUID,
 						})
 					end)
@@ -91,12 +93,20 @@ function Skill.onInit(self)
 						Sound = self:GetAsset("Sounds/LaserEyes"),
 					})
 
-					self.BeamUUID = os.clock()
-					seq.Cleaner:Add(function()
-						VFXService:StopEffect(Players:GetPlayers(), "VampierLaserEyes", {
-							UUID = self.BeamUUID,
+					const head = character.instance:FindFirstChild("Head") :: BasePart?
+					if head then
+						const beamUUID = os.clock()
+						VFXService:StartEffect(Players:GetPlayers(), "ForgeVFXHold", {
+							UUID = beamUUID,
+							Template = self:GetAsset("Models/LaserBeam"),
+							Origin = head,
 						})
-					end)
+						seq.Cleaner:Add(function()
+							VFXService:StopEffect(Players:GetPlayers(), "ForgeVFXHold", {
+								UUID = beamUUID,
+							})
+						end)
+					end
 				end,
 			},
 
@@ -111,13 +121,6 @@ function Skill.onInit(self)
 					const pitch = math.rad(START_PITCH + (END_PITCH - START_PITCH) * t)
 					const eye = RootPart.CFrame * CFrame.new(0, 1.4, 0)
 					const beamCFrame = eye * CFrame.Angles(pitch, 0, 0)
-
-					VFXService:StartEffect(Players:GetPlayers(), "VampierLaserEyes", {
-						UUID = self.BeamUUID,
-						Beam = self:GetAsset("Models/LaserBeam"),
-						CFrame = beamCFrame,
-						Length = 40,
-					})
 
 					const Targets = CombatService:Hitbox({
 						Skill = self,
@@ -137,15 +140,21 @@ function Skill.onInit(self)
 						CombatService:Attack({
 							Attacker = character,
 							Victim = Target,
+							Skill = self,
 							Info = {
 								Priority = Enums.IFrames.True,
 								Damage = 3,
 								Block = {
-									Blockable = true,
-									PerfectBlockable = true,
+									Blockable = false,
+									PerfectBlockable = false,
 									BlockBreak = false,
 									BlockCancel = false,
-									BlockIgnore = false,
+									BlockIgnore = true,
+								},
+								Burn = {
+									Damage = 0.2,
+									Duration = 5,
+									Interval = 0.5,
 								},
 								HitEffects = {
 									{

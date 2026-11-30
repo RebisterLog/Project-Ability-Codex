@@ -19,7 +19,7 @@ const None = {
 		BloodSuckDash = actionAnimation(Animations.BloodSuckDash),
 		BloodSuckGrab = actionAnimation(Animations.BloodSuckGrab),
 		BloodSuckVictim = actionAnimation(Animations.BloodSuckVictim),
-		LaserEyes = loopedAnimation(Animations.LaserEyes),
+		LaserEyes = actionAnimation(Animations.LaserEyes),
 		Counter = actionAnimation(Animations.Counter),
 		CounterHit = actionAnimation(Animations.CounterHit),
 		EnemyCounter = actionAnimation(Animations.EnemyCounter),
@@ -39,7 +39,7 @@ const None = {
 		ZombieClaw = sound(Sounds.ZombieClaw),
 	},
 	VFXs = {
-		-- No VFX keys yet; the beam is drawn by the VampierLaserEyes effect.
+		-- No VFX keys yet; the beam is welded inside the caster's head via ForgeVFXHold.
 	},
 	Models = {
 		Zombie = Models.Zombie,
