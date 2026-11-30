@@ -36,6 +36,7 @@ const Skill: types.SkillData = {
 		"ComboEnder",
 		"IgnoreBlock",
 		"Ragdoll",
+		"Interruptable",
 	},
 
 	AttackInfo = {

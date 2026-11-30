@@ -14,6 +14,7 @@ const UltimativeJotaro: BotsCharacters.BotCharacterConfig = {
 	Aggressive = 1,
 	Reaction = 1,
 	Agility = 1,
+	Intelligence = 1,
 
 	Debug = false,
 	ConditionWeight = 1,
@@ -39,6 +40,7 @@ const UltimativeJotaro: BotsCharacters.BotCharacterConfig = {
 		},
 
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 2,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.

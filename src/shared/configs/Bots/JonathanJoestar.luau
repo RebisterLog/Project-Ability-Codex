@@ -7,11 +7,12 @@ const JonathanJoestar: BotsCharacters.BotCharacterConfig = {
 	Spec = "Standless",
 	SubSpec = "JonathanHamon",
 
-	MaxHealth = 100,
-	Chaotic = 0.1,
-	Aggressive = 0.5,
-	Reaction = 0.7,
-	Agility = 0.6,
+	MaxHealth = 200,
+	Chaotic = 0,
+	Aggressive = 1,
+	Reaction = 1,
+	Agility = 1,
+	Intelligence = 1,
 
 	ConditionWeight = 1,
 	ComboWeight = 1,
@@ -37,6 +38,7 @@ const JonathanJoestar: BotsCharacters.BotCharacterConfig = {
 
 		-- Punch is fully blockable: never spend it on a guard or a perfect block.
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 2,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.

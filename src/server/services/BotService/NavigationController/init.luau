@@ -225,6 +225,8 @@ type NavigationControllerMethods = {
 		cooldown: number
 	) -> (),
 	ImpulseDirection: (self: NavigationController, baseDirection: Vector3) -> Vector3?,
+	MoveForced: (self: NavigationController, direction: Vector3, duration: number) -> (),
+	ForcedDirection: (self: NavigationController) -> Vector3?,
 	IsDirect: (self: NavigationController) -> boolean,
 	GetState: (self: NavigationController) -> string?,
 	SideStep: (self: NavigationController, baseDirection: Vector3) -> Vector3,
@@ -338,6 +340,14 @@ local States = {
 			navigator:FaceTarget(pos, targetPos)
 			navigator:UpdateRotationEnabled()
 
+			-- A dash is steering the body for a few frames: keep its mover
+			-- direction instead of letting the style point back at the target.
+			local forced = navigator:ForcedDirection()
+			if forced then
+				navigator:MoveInDirection(forced)
+				return
+			end
+
 			if not navigator.config.ReachDistance then
 				navigator.stateMachine:ChangeState("Idle")
 				return
@@ -393,6 +403,12 @@ local States = {
 
 			navigator:FaceTarget(pos, targetPos)
 			navigator:UpdateRotationEnabled()
+
+			local forced = navigator:ForcedDirection()
+			if forced then
+				navigator:MoveInDirection(forced)
+				return
+			end
 
 			if not navigator.config.HoldDistance then
 				navigator.stateMachine:ChangeState("Idle")
@@ -640,6 +656,8 @@ type NavigationControllerProperties = {
 	LastImpulse: number,
 	ImpulseUntil: number,
 	ImpulseDir: Vector3?,
+	ForcedUntil: number,
+	ForcedDir: Vector3?,
 	FlankSide: number,
 	FlankAt: number,
 
@@ -698,6 +716,17 @@ function NavigationController:ImpulseDirection(baseDirection: Vector3): Vector3?
 	if self.now >= self.ImpulseUntil then return nil end
 
 	return self.ImpulseDir or baseDirection
+end
+
+function NavigationController:MoveForced(direction: Vector3, duration: number)
+	self.ForcedDir = direction
+	self.ForcedUntil = self.now + duration
+end
+
+function NavigationController:ForcedDirection(): Vector3?
+	if self.now >= self.ForcedUntil then return nil end
+
+	return self.ForcedDir
 end
 
 function NavigationController:IsDirect(): boolean
@@ -1157,6 +1186,8 @@ return {
 				LastImpulse = -math.huge,
 				ImpulseUntil = -math.huge,
 				ImpulseDir = nil,
+				ForcedUntil = -math.huge,
+				ForcedDir = nil,
 				FlankSide = 0,
 				FlankAt = -math.huge,
 

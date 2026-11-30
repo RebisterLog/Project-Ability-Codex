@@ -41,7 +41,7 @@ const Skill: types.SkillData = {
 	Cooldown = 0,
 	UseCooldown = 8,
 
-	SkillCharacters = { "Hit", "Stun", "Projectile" },
+	SkillCharacters = { "Hit", "Stun", "Projectile", "Interruptable" },
 }
 
 function Skill.onInit(self)

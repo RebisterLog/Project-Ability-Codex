@@ -51,6 +51,7 @@ const Skill: types.SkillData = {
 		"Projectile",
 		"Hit",
 		"IgnoreBlock",
+		"Interruptable",
 	},
 
 	AttackInfo = {

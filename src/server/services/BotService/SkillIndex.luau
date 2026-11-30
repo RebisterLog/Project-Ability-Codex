@@ -14,6 +14,12 @@ export type Entry = {
 	Spec: types.Spec,
 }
 
+export type InterruptChoice = {
+	Id: string,
+	Skill: types.Skill,
+	Spec: types.Spec,
+}
+
 export type SkillIndex = {
 	ById: { [string]: Entry },
 	Config: BotsCharacters.BotCharacterConfig,
@@ -25,7 +31,7 @@ export type SkillIndex = {
 		self: SkillIndex,
 		snapshot: CombatSnapshot.Snapshot,
 		now: number,
-		navBlocked: boolean,
+		navState: string?,
 		dodgeIntent: boolean,
 		distance: number
 	) -> { types.Skill },
@@ -33,6 +39,12 @@ export type SkillIndex = {
 		self: SkillIndex,
 		configurable: { [string]: BotsCharacters.SkillPreference }
 	) -> Defense.Roles,
+	FindInterrupt: (
+		self: SkillIndex,
+		snapshot: CombatSnapshot.Snapshot,
+		now: number,
+		distance: number
+	) -> InterruptChoice?,
 	SummonOwner: (self: SkillIndex) -> types.Spec?,
 }
 
@@ -50,11 +62,14 @@ function SkillIndex.Collect(
 	self: SkillIndex,
 	snapshot: CombatSnapshot.Snapshot,
 	now: number,
-	navBlocked: boolean,
+	navState: string?,
 	dodgeIntent: boolean,
 	distance: number
 ): { types.Skill }
 	table.clear(self.Candidates)
+
+	local navBlocked = navState == "Pathfinding" or navState == "FollowingPath"
+	local holdingDistance = navState == "HoldingDistance"
 
 	for id, entry in self.ById do
 		local tags = entry.Skill.Data.SkillCharacters
@@ -64,10 +79,11 @@ function SkillIndex.Collect(
 		if not options then continue end
 
 		-- Escape skills are dodges or deliberate distance-closers, never random
-		-- fillers. Pathfinding owns the body; otherwise a real threat or the
-		-- configured engagement band is enough to consider Dash.
+		-- fillers. Pathfinding owns the body; HoldingDistance only yields to a
+		-- real threat, so a defensive dash back stays possible.
 		if Tags.Has(tags, "Escape") then
 			if navBlocked then continue end
+			if holdingDistance and not dodgeIntent then continue end
 
 			local preferred = options.PreferredDistance
 			local minRange = if preferred and preferred.Min then preferred.Min else 8
@@ -110,6 +126,24 @@ function SkillIndex.ResolveRoles(
 	self.Roles = Defense.ResolveRoles(roles, configurable)
 
 	return self.Roles
+end
+
+function SkillIndex.FindInterrupt(
+	self: SkillIndex,
+	snapshot: CombatSnapshot.Snapshot,
+	now: number,
+	distance: number
+): InterruptChoice?
+	for id, entry in self.ById do
+		local options = self.Config.Skills[id]
+		if not options or not options.CanInterrupt then continue end
+		if options.Distance and distance > options.Distance then continue end
+		if not CombatSnapshot.IsSkillValid(snapshot, entry.Skill, now) then continue end
+
+		return { Id = id, Skill = entry.Skill, Spec = entry.Spec }
+	end
+
+	return nil
 end
 
 function SkillIndex.SummonOwner(self: SkillIndex): types.Spec?

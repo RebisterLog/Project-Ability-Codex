@@ -64,6 +64,7 @@ const Block: types.SkillData = {
 
 	SkillCharacters = {
 		"Defense",
+		"Interruptable",
 	},
 
 	-- Route the release through the class so `Holding` and `Deactivated` stay

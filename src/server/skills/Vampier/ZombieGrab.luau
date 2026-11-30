@@ -403,7 +403,7 @@ end
 
 function Skill.Activate(self)
 	stopSequences(self)
-	
+
 	self.ZombieSequence:Play()
 	self.Sequence:Play()
 	self.Sequence:Await()

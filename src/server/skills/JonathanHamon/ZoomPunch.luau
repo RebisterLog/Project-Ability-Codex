@@ -13,7 +13,7 @@ const Skill = {
 	ChargeCost = HAMON_COST,
 	UseCooldown = 8,
 	BaseSpec = "JonathanHamon",
-	SkillCharacters = { "Hit", "Blockable" },
+	SkillCharacters = { "Hit", "Blockable", "Interruptable" },
 
 	AttackInfo = {
 		Hitbox = {

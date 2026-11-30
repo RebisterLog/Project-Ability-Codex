@@ -16,7 +16,7 @@ const Skill: types.SkillData = {
 	AimRequired = true,
 	UseCooldown = 0.25,
 
-	SkillCharacters = { "Projectile", "Hit", "IgnoreBlock" },
+	SkillCharacters = { "Projectile", "Hit", "IgnoreBlock", "Interruptable" },
 
 	AttackInfo = {
 		Damage = 2.5,

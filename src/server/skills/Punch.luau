@@ -15,7 +15,6 @@ const Skill: types.SkillData = {
 
 	SkillCharacters = {
 		"Hit",
-		"Stun",
 		"ComboStarter",
 		"Blockable",
 	},

@@ -5,15 +5,17 @@ const Undyne: BotsCharacters.BotCharacterConfig = {
 	Spec = "Undyne",
 	MaxHealth = 100,
 	Chaotic = 0,
-	Aggressive = 0.5,
-	Reaction = 0.6,
-	Agility = 0.6,
+	Aggressive = 1,
+	Reaction = 1,
+	Agility = 1,
+	Intelligence = 1,
 
 	ConditionWeight = 1,
 	ComboWeight = 1,
 
 	Skills = {
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 2,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.

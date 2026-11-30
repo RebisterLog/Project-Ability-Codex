@@ -6,9 +6,10 @@ const Dio: BotsCharacters.BotCharacterConfig = {
 	SubSpec = "Vampier",
 	MaxHealth = 200,
 	Chaotic = 0,
-	Aggressive = 0.5,
-	Reaction = 0.6,
-	Agility = 0.6,
+	Aggressive = 1,
+	Reaction = 1,
+	Agility = 1,
+	Intelligence = 1,
 
 	ConditionWeight = 1,
 	ComboWeight = 1,
@@ -59,6 +60,7 @@ const Dio: BotsCharacters.BotCharacterConfig = {
 		},
 
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 3,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.
@@ -220,11 +222,10 @@ const Dio: BotsCharacters.BotCharacterConfig = {
 				Max = 30,
 			},
 
-
 			ForbiddenConditions = {
 				"TARGET_RAGDOLLED",
 			},
-			
+
 			PreferredConditions = {
 				"TARGET_STUNNED",
 				"TARGET_BLOCKING",

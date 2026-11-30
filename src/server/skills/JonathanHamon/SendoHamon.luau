@@ -31,7 +31,7 @@ const Skill: types.SkillData = {
 	ChargeCost = HAMON_COST,
 	UseCooldown = 15,
 	BaseSpec = "JonathanHamon",
-	SkillCharacters = { "Hit", "Blockable", "Ragdoll", "IgnoreBlock" },
+	SkillCharacters = { "Hit", "Blockable", "Ragdoll", "IgnoreBlock", "Interruptable" },
 
 	Checks = {
 		IsGrounded = true,

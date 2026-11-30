@@ -42,6 +42,7 @@ const Skill: types.SkillData = {
 		"BlockBreak",
 		"Ragdoll",
 		"Debuff",
+		"Interruptable",
 	},
 
 	FirstHitInfo = {

@@ -16,6 +16,7 @@ const Skill: types.SkillData = {
 		"Hit",
 		"ComboExtender",
 		"Blockable",
+		"Interruptable",
 	},
 
 	BarrageInfo = {

@@ -1,6 +1,6 @@
 # VFX replication
 
-`VFXService` starts and stops effects on a chosen player list. Effects are implemented under `src/shared/effects/` and are started by server code during a sequence or an attack. Every method takes **exactly three arguments**:
+`VFXService` starts and stops effects on a chosen player list. Effects are implemented under `src/shared/effects/` and are started by server code during a sequence or an attack. Every method takes **exactly three arguments**: ^a34223
 
 ```luau
 VFXService:StartEffect(players, name, data)

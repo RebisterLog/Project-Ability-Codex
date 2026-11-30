@@ -23,6 +23,8 @@ Posture replaces a large state machine: it is a small set of stances (for exampl
 - **Immediate:** an incoming hit triggers a defensive reaction right away (block, dodge, armor).
 - **On tick:** guard release is evaluated during the regular tick, so the bot can decide to counter or re-guard.
 
+Rapid hits are grouped into an **episode** (`Threat`, 0.6 s window, capped at 4 hits). A guard that is already up is kept for the whole episode — cooldown only gates *opening* a new guard, so a four-hit combo is absorbed by one stance instead of being re-blocked four times. Holding guard spends a time budget (`HoldMaxTime` on Block, 1.2 s by default), but the budget is charged only while **no new hit** arrives: a live episode never drops a stance, however fast the attacker clicks. Once the episode ends and a spent guard is still up, the bot releases and hands off to Dash. An unblockable hit (`IgnoreBlock`/`BlockBreak`) still forces an immediate dodge; a recharging block inside a live episode makes the bot wait (`Ignore`) instead of burning a dash.
+
 ## Attack
 
 Attacks are combos selected by scoring: range, target state, cooldowns and role weights decide which combo to start and when to extend or end it.
@@ -41,7 +43,7 @@ While a path is being computed the bot keeps a simple forward approach without m
 
 ## Dash is a dodge, not a filler
 
-Skills tagged `Escape` are excluded from attack scoring while navigation owns the body (`Pathfinding`, `FollowingPath`, `HoldingDistance`). Outside that, they are allowed in two cases: a real dodge intent (`TARGET_ATTACKING` or `OWN_THREATENED`), or a deliberate combo opener inside its configured distance band (`Distance` and `PreferredDistance` in the bot config). That keeps Dash as an engage tool without turning it into a random gap filler. Emergency dodges still come from the defense layer on an incoming hit and work during pathfinding.
+Skills tagged `Escape` are excluded from attack scoring while navigation owns the body (`Pathfinding`, `FollowingPath`). `HoldingDistance` yields only to a real dodge intent (`TARGET_ATTACKING` or `OWN_THREATENED`), so a bot can dash back to create space while defending. Dash reads `Humanoid.MoveDirection`, so `Bot.ActivateSkill` pins that direction away from the target for ~0.2 s (`NavigationController:MoveForced`) right before a reactive Escape cast — otherwise a reaction fired before the navigator's next update would dash forward into the attacker. Otherwise they are allowed in two cases: a real dodge intent, or a deliberate combo opener inside its configured distance band (`Distance` and `PreferredDistance` in the bot config). That keeps Dash as an engage tool without turning it into a random gap filler. Emergency dodges still come from the defense layer on an incoming hit and work during pathfinding; a spent or broken guard takes priority over attack scoring for one short retreat window.
 
 ## Stuck recovery
 
@@ -54,6 +56,16 @@ read sensors -> build condition bitmask -> resolve role from tags
 -> update posture -> score actions -> write single action slot
 -> run action (skills, movement) -> cleanup
 ```
+
+## Config parameters
+
+Top-level bot parameters in `src/shared/configs/Bots/*.luau` shape behaviour: `Aggressive` and `Agility` drive movement style selection, `Chaotic` adds randomness, `Reaction` scales defensive threat memory and held-guard budget, and `Intelligence` is the chance to notice an interruptible target cast and spend a marked fast skill to break it.
+
+Per-skill bot config fields live in `src/shared/bot-characters.luau` (`SkillPreference`). `CanInterrupt = true` marks a fast skill the bot may use to interrupt a target whose active skill carries the `Interruptable` tag. Interrupt attempts are only taken when `Intelligence` allows them and a valid `CanInterrupt` skill is in range.
+
+## Interrupting casts
+
+`CombatSnapshot` folds active skill tags into `ActiveTagMask`; `Tags.Mask` maps the `Interruptable` skill character to `TARGET_INTERRUPTABLE`, and `Sense` exposes it to scoring/defense. When the bit is present, `Bot:TryInterrupt` may release guard/charge, set a short attack window, and activate a `CanInterrupt` skill. If that skill lands on the target while the target is still interruptible, `Bot:OnHit` fires `CombatService.Interrupted` for the target and keeps the bot in attack posture so it can press the opening. Skills should carry the `Interruptable` tag only when they have a real interrupt cleanup (`Data.Interrupt` / `Skill:Interrupt`).
 
 ## Tuning and gaps
 
