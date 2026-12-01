@@ -201,7 +201,7 @@ function CombatService:StopChargeFill(character: types.Character, id: Charges.Ch
 	return Charges.Get(id):StopFill(character)
 end
 
-function CombatService.CreateSequence(Character: types.Character, data)
+function CombatService.CreateSequence(Character: types.Character, data: Sequencer.InputData)
 	const Sequence = Sequencer.new(data)
 
 	Sequence:AdjustSpeed(Character:GetParameter("Timescale"))
