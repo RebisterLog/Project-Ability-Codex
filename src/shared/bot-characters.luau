@@ -25,6 +25,10 @@ const SkillCharacters = {
 	PerfectBlockable = "PerfectBlock",
 	Armored = "Armored",
 
+	-- The skill has a real cast window and a working Interrupt cleanup, so a
+	-- hit can stop it before it finishes.
+	Interruptable = "Interruptable",
+
 	Projectile = "Projectile",
 }
 
@@ -99,7 +103,8 @@ export type SkillPreference = {
 	HoldWhile: { SkillCondition }?,
 
 	-- Жёсткий предел удержания в секундах. Страхует от «забыл отпустить»:
-	-- по истечении бот принудительно вызывает DeactivateSkill.
+	-- по истечении бот принудительно вызывает DeactivateSkill. Для Block это
+	-- ещё и бюджет стойки: по истечении бот передаёт действие в деш.
 	HoldMaxTime: number?,
 
 	-- Сдвиг приоритета, если автору не хватает условий для разведения скиллов.
@@ -118,6 +123,10 @@ export type SkillPreference = {
 	-- false = стенд должен быть деактивирован. При несовпадении бот вызывает
 	-- Summon и откладывает активацию целевого скилла.
 	StandSummon: boolean?,
+
+	-- Быстрый скилл, которым бот намеренно сбивает каст цели с тегом
+	-- Interruptable. Используется только когда Intelligence это позволяет.
+	CanInterrupt: boolean?,
 }
 
 export type BotCharacterConfig = {
@@ -138,6 +147,8 @@ export type BotCharacterConfig = {
 	Aggressive: number,
 	Reaction: number,
 	Agility: number,
+	-- Шанс заметить каст цели и сбить его помеченным CanInterrupt скиллом.
+	Intelligence: number,
 	Debug: boolean?,
 
 	-- Вес одного мягкого условия и бонус за скилл из текущего комбо.

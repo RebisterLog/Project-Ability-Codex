@@ -9,9 +9,11 @@ const HAMON_COST = 25
 
 const Skill = {
 	DisplayName = "Zoom Punch",
+	ChargeId = "HamonCharge",
+	ChargeCost = HAMON_COST,
 	UseCooldown = 8,
 	BaseSpec = "JonathanHamon",
-	SkillCharacters = { "Hit", "Blockable" },
+	SkillCharacters = { "Hit", "Blockable", "Interruptable" },
 
 	AttackInfo = {
 		Hitbox = {
@@ -120,7 +122,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const paid, _ = CombatService:ConsumeCharge(self.Character, "HamonCharge", HAMON_COST)
+	const paid, _ = CombatService:ConsumeCharge(
+		self.Character,
+		"HamonCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	if not paid then return end
 
 	if self.Sequence then

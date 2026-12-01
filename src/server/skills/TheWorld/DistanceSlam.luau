@@ -10,7 +10,7 @@ const Skill: types.SkillData = {
 	Tag = "OnlyForStand",
 	SearchRadius = 50,
 
-	SkillCharacters = { "Hit", "Blockable", "PerfectBlock", "Ragdoll" },
+	SkillCharacters = { "Hit", "Blockable", "PerfectBlock", "Ragdoll", "Interruptable" },
 
 	AttackInfo = {
 		Damage = 25,

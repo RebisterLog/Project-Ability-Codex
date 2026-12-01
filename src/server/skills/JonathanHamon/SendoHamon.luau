@@ -27,9 +27,11 @@ const HAMON_COST = 25
 
 const Skill: types.SkillData = {
 	DisplayName = "Sendo Hamon",
+	ChargeId = "HamonCharge",
+	ChargeCost = HAMON_COST,
 	UseCooldown = 15,
 	BaseSpec = "JonathanHamon",
-	SkillCharacters = { "Hit", "Blockable", "Ragdoll", "IgnoreBlock" },
+	SkillCharacters = { "Hit", "Blockable", "Ragdoll", "IgnoreBlock", "Interruptable" },
 
 	Checks = {
 		IsGrounded = true,
@@ -201,7 +203,11 @@ end
 
 function Skill.Activate(self)
 	const CombatService = Crane:GetService("CombatService")
-	const paid = CombatService:ConsumeCharge(self.Character, "HamonCharge", HAMON_COST)
+	const paid = CombatService:ConsumeCharge(
+		self.Character,
+		"HamonCharge",
+		self.Proxy().Parameters.ChargeCost
+	)
 	if not paid then return end
 
 	if self.Sequence then

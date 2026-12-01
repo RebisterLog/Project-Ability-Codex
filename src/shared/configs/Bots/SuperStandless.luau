@@ -15,8 +15,9 @@ const SuperStandless: BotsCharacters.BotCharacterConfig = {
 	MaxHealth = 350,
 	Chaotic = 0,
 	Aggressive = 0.5,
-	Reaction = 0.6,
-	Agility = 0.6,
+	Reaction = 1,
+	Agility = 1,
+	Intelligence = 1,
 
 	Debug = false,
 	ConditionWeight = 1,
@@ -42,6 +43,7 @@ const SuperStandless: BotsCharacters.BotCharacterConfig = {
 		},
 
 		["Punch"] = {
+			CanInterrupt = true,
 			MaxRepeats = 2,
 			RepeatResetTime = 1.5,
 			Priority = 2,

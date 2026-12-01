@@ -55,6 +55,7 @@ local Skill = {
 		"Escape",
 		"Defense",
 		"ComboStarter",
+		"Interruptable",
 	},
 	DashProperties = {
 		Speed = Config.Speed,
@@ -130,7 +131,8 @@ function Skill:onInit()
 					-- PivotTo and adds no actual offset.
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						Particle = self:GetAsset("Models/DashEffect"),
-						Origin = RootPart.CFrame,
+						Origin = RootPart.Position,
+						LookAt = RootPart.Position + moveDirection,
 						Offset = CFrame.identity,
 					})
 
@@ -140,21 +142,15 @@ function Skill:onInit()
 					-- sequence cleaner) so the dash outlives the 8-frame i-frame
 					-- sequence.
 					if not isPlayer then
-						stopDash(self)
-						const mover = DashMovement.Apply(RootPart, moveDirection)
-						self.Cleaner:Set("DashMover", mover, "Destroy")
-						self.Cleaner:Set(
-							"DashHeartbeat",
-							RunService.Heartbeat:Connect(function(deltaTime)
-								-- A newer dash may have replaced this mover on the
-								-- same frame; its stale callback must not tear down
-								-- the new one.
-								if mover.Destroyed then return end
-								if not DashMovement.Update(mover, deltaTime * seq.Speed) then
-									stopDash(self)
-								end
-							end)
-						)
+						const EffectModule = require(ReplicatedStorage.shared.effects.Combat.Step)
+						EffectModule:onStart({
+							Normal = Normal,
+							Speed = 120,
+							EndSpeed = 20,
+							Turn = false,
+							Character = character.instance,
+							Time = 0.25,
+						})
 					end
 				end,
 			},

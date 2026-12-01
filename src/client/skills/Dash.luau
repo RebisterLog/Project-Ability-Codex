@@ -62,8 +62,23 @@ local function activate(_self: ClientSkillService.ClientSkill, ctx: Context)
 	const vfxService = Crane:GetService("VFXService")
 
 	const moveDirection = DashMovement.GetDirection(ctx.Humanoid.MoveDirection, rootPart.CFrame)
-	const mover = DashMovement.Apply(rootPart, moveDirection)
-	ctx.Cleaner:Set("DashMover", mover, "Destroy")
+	const localDir = rootPart.CFrame:VectorToObjectSpace(moveDirection)
+	const flat = Vector3.new(localDir.X, 0, localDir.Z)
+	const normal = if flat.Magnitude > 0.001 then flat.Unit else Vector3.new(0, 0, -1)
+
+	vfxService:StartEffect("Step", {
+		Normal = normal,
+		MaxForce = Vector3.new(60000, 600000, 60000),
+		Speed = 180,
+		EndSpeed = 30,
+		Turn = true,
+		Character = ctx.Character,
+		Time = 0.2,
+	})
+
+	task.delay(0.2, function()
+		ctx.Deactivate()
+	end)
 
 	-- The shared Dash effect derives the animation direction from the vector
 	-- itself. No server-side start/stop for the local player.
@@ -82,15 +97,9 @@ local function activate(_self: ClientSkillService.ClientSkill, ctx: Context)
 			SpecData = { SpecId = specName, SkinId = "None" },
 			-- The effect picks the animation from the object-space normal; a
 			-- world vector would select the wrong Dash side.
-			Normal = mover.Normal,
+			Normal = normal,
 		})
 	end
-
-	ctx.Cleaner:Add(RunService.Heartbeat:Connect(function(deltaTime)
-		-- The shared mover holds one world-fixed direction and eases down to a
-		-- fixed exit speed; deactivating only removes the constraint.
-		if not DashMovement.Update(mover, deltaTime) then ctx.Deactivate() end
-	end))
 
 	-- Resync: if the authoritative state says the character can no longer dash,
 	-- drop the local prediction immediately instead of waiting for key release.

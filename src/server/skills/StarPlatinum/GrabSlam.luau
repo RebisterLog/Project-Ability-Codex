@@ -12,7 +12,7 @@ const Skill: types.SkillData = {
 	Cooldown = 12,
 	Tag = "OnlyForStand",
 
-	SkillCharacters = { "Hit", "Grab", "IgnoreBlock", "Ragdoll", "ComboEnder" },
+	SkillCharacters = { "Hit", "Grab", "IgnoreBlock", "Ragdoll", "ComboEnder", "Interruptable" },
 
 	AttackInfo = {
 		Hitbox = {

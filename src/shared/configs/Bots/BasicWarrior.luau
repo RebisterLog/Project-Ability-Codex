@@ -8,6 +8,7 @@ const BasicWarrior: BotsCharacters.BotCharacterConfig = {
 	Aggressive = 0.5,
 	Reaction = 0.6,
 	Agility = 0.6,
+	Intelligence = 0.3,
 	Debug = false,
 
 	ConditionWeight = 1,
@@ -15,6 +16,7 @@ const BasicWarrior: BotsCharacters.BotCharacterConfig = {
 
 	Skills = {
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 2,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.
@@ -53,6 +55,10 @@ const BasicWarrior: BotsCharacters.BotCharacterConfig = {
 				"TARGET_BLOCKING",
 				"TARGET_IGNORE_BLOCK",
 			},
+
+			-- Guard budget: after this long the bot drops the stance and
+			-- hands off to Dash instead of reopening the block.
+			HoldMaxTime = 1.2,
 		},
 
 		["Counter"] = {
@@ -133,6 +139,7 @@ const BasicWarrior: BotsCharacters.BotCharacterConfig = {
 			PreferredConditions = {
 				"TARGET_ATTACKING",
 				"TARGET_IGNORE_BLOCK",
+				"OWN_THREATENED",
 			},
 		},
 

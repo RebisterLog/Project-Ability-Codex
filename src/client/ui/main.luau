@@ -23,6 +23,7 @@ type UsedAs<T> = Fusion.UsedAs<T>
 -- Components
 const Button = require(script.Parent.utils.Button)
 const AmmoComponent = require(script.Parent.components.AmmoComponent)
+const ChargesComponent = require(script.Parent.components.ChargesComponent)
 const HamonComponent = require(script.Parent.components.HamonComponent)
 const Helix = require(script.Parent.utils.Helix)
 const InventoryComponent = require(script.Parent.components.InventoryComponent)
@@ -91,6 +92,8 @@ return function(
 		{
 			Name = "PlayerHUD",
 			Page = function(pageScope)
+				ChargesComponent(pageScope, playerProxy, gameProxy)
+
 				return {
 					PlayerHUDComponent(pageScope, proxies, router),
 					HamonComponent(pageScope, playerProxy, gameProxy),

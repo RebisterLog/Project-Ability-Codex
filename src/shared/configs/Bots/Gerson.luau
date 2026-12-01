@@ -8,12 +8,14 @@ const Gerson: BotsCharacters.BotCharacterConfig = {
 	Aggressive = 0.5,
 	Reaction = 0.6,
 	Agility = 0.6,
+	Intelligence = 0.3,
 
 	ConditionWeight = 1,
 	ComboWeight = 1,
 
 	Skills = {
 		["Punch"] = {
+			CanInterrupt = true,
 			-- One activation = one hit; Punch itself chains up to MaxCombo.
 			MaxRepeats = 2,
 			-- Matches Punch's ComboResetTime: the chain dies before this expires.

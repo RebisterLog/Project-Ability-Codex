@@ -54,6 +54,7 @@ function Tags.Mask(tags: { string }?): number
 	if set.IgnoreBlock then mask = bor(mask, Conditions.Bit("TARGET_IGNORE_BLOCK")) end
 	if set.BlockBreak then mask = bor(mask, Conditions.Bit("TARGET_BLOCK_BREAKING")) end
 	if set.PerfectBlock then mask = bor(mask, Conditions.Bit("TARGET_PERFECT_BLOCKABLE")) end
+	if set.Interruptable then mask = bor(mask, Conditions.Bit("TARGET_INTERRUPTABLE")) end
 
 	MASKS[tags] = mask
 

@@ -42,7 +42,7 @@ const Skill: types.SkillData = {
 	DisplayName = "Hamon Charge",
 	Cooldown = 1,
 	BaseSpec = "JonathanHamon",
-	SkillCharacters = { "Buff" },
+	SkillCharacters = { "Buff", "Interruptable" },
 
 	-- A spec change or respawn destroys the skill without a key release, so the
 	-- fill has to be closed here: otherwise the character would stay "filling"

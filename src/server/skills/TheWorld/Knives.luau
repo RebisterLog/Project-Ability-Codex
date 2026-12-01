@@ -7,12 +7,16 @@ const Enums = require(ServerScriptService.server.Enums)
 const Projectile = require(ServerScriptService.server["combat-classes"].Projectile)
 const types = require(ServerScriptService.server.types)
 
+const KNIVES_COST = 1
+
 const Skill: types.SkillData = {
 	DisplayName = "Checkmate",
+	ChargeId = "KnivesCharge",
+	ChargeCost = KNIVES_COST,
 	AimRequired = true,
 	UseCooldown = 0.25,
 
-	SkillCharacters = { "Projectile", "Hit", "IgnoreBlock" },
+	SkillCharacters = { "Projectile", "Hit", "IgnoreBlock", "Interruptable" },
 
 	AttackInfo = {
 		Damage = 2.5,
@@ -142,7 +146,7 @@ function Skill:Activate(aimPoint: Vector3?)
 	self.KnivesIndex = (self.KnivesIndex or 0) % #self.KnivesClips + 1
 	self.Clip = self.KnivesClips[self.KnivesIndex]
 
-	CombatService:ConsumeCharge(self.Character, "KnivesCharge", 1)
+	CombatService:ConsumeCharge(self.Character, "KnivesCharge", self.Proxy().Parameters.ChargeCost)
 	self:SetCooldown(self.Data.UseCooldown)
 
 	self.AimPoint = aimPoint

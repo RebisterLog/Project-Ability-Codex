@@ -18,6 +18,7 @@ const Skill = {
 		"Armored",
 		"BlockBreaker",
 		"Blockable",
+		"Interruptable",
 	},
 
 	AttackInfo = {

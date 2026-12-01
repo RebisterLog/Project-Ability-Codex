@@ -17,7 +17,6 @@ const Skill: Types.SkillData = {
 		"ComboEnder",
 		"Armored",
 		"BlockBreaker",
-		"Blockable",
 	},
 
 	AttackInfo = {

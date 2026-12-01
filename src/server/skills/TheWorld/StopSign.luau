@@ -9,7 +9,7 @@ const Skill: types.SkillData = {
 	DisplayName = "Sudden Slam",
 	Cooldown = 15,
 
-	SkillCharacters = { "Hit", "Ragdoll", "ComboStarter", "IgnoreBlock", "Armored", "Debuff" },
+	SkillCharacters = { "Hit", "IgnoreBlock" },
 
 	AttackInfo = {
 		Damage = 10,

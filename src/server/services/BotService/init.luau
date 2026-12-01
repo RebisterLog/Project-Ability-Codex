@@ -46,6 +46,15 @@ function BotsService:onStart()
 			if bot.Target == caster then bot:OnIncoming(data, now) end
 		end
 	end))
+
+	self.Cleaner:Add(combatService.Attacked:Connect(function(phase, data)
+		if phase ~= "Postcast" or not data.State.Success then return end
+
+		for _, bot in self.Bots do
+			if bot.Destroyed then continue end
+			if data.Attacker == bot.Character then bot:OnHit(data) end
+		end
+	end))
 end
 
 function BotsService:Instance(botName: string, character: types.Character)

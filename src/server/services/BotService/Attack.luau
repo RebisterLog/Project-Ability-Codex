@@ -21,7 +21,7 @@ export type Host = {
 	ComboIndex: number,
 	Repeats: { [string]: { Count: number, At: number } },
 	Blocked: { [string]: boolean },
-	NavBlocked: boolean,
+	NavState: string?,
 	DodgeIntent: boolean,
 	Random: Random,
 }
@@ -45,7 +45,7 @@ function Attack.Step(host: Host, mask: number, distance: number, now: number): (
 	local combo = host.Combo
 	local comboSkillId = combo[host.ComboIndex]
 	local candidates =
-		host.SkillIndex:Collect(snapshot, now, host.NavBlocked, host.DodgeIntent, distance)
+		host.SkillIndex:Collect(snapshot, now, host.NavState, host.DodgeIntent, distance)
 	if #candidates == 0 then
 		if host.Config.Debug then print("Bot no candidates") end
 		return nil, nil
