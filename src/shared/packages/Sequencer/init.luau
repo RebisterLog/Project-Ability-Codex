@@ -170,7 +170,7 @@ type Cleaner = typeof(Butler.new())
 type FrameCallback = (self: Sequencer, currentFrame: number) -> ()
 type Frame = FramePlanner.Frame
 
-type InputData = {
+export type InputData = {
 	Frames: { Frame },
 
 	Validator: ((self: Sequencer) -> boolean)?,
