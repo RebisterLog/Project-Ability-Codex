@@ -96,7 +96,7 @@ return function(
 
 				return {
 					PlayerHUDComponent(pageScope, proxies, router),
-					HamonComponent(pageScope, playerProxy, gameProxy),
+					--HamonComponent(pageScope, playerProxy, gameProxy),
 					AmmoComponent(pageScope, playerProxy, gameProxy),
 					SkillBarComponent(pageScope, playerProxy, gameProxy),
 				}

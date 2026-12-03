@@ -182,6 +182,12 @@ end
 function Skill:Activate()
 	const Sequence = self.Sequence
 	if Sequence then Sequence:Play() end
+	
+	const QuestService = Crane:GetService("QuestService")
+	const Player = Players:GetPlayerFromCharacter(self.Character.instance)
+	if Player then
+		QuestService:Progress(Player, "Use [Dash]", 1)
+	end
 end
 
 function Skill:Interrupt()

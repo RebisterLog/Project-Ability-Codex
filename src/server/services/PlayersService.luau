@@ -12,6 +12,28 @@ const PlayersService = Crane:CreateService({
 	LoadOrder = 200,
 })
 
+local function removeTemporaryQuests(data: any)
+	if type(data) ~= "table" or type(data.Quests) ~= "table" then return end
+
+	for questId, quest in data.Quests do
+		if type(quest) == "table" and quest.Temporary == true then
+			data.Quests[questId] = nil
+		end
+	end
+end
+
+local function makeSaveData(sourceData: any): any
+	local data = Crane.Utils.DeepClone(sourceData)
+
+	for key in PlayerDynamicData do
+		data[key] = nil
+	end
+
+	removeTemporaryQuests(data)
+
+	return data
+end
+
 function PlayersService.onInit(self: typeof(PlayersService))
 	self.Players = {}
 	self.Documents = {}
@@ -35,7 +57,14 @@ function PlayersService.onStart(self: typeof(PlayersService))
 
 				self.Documents[player] = document
 
-				playerComponent:LoadDocumentData(document:read())
+				local savedData = Crane.Utils.DeepClone(document:read())
+				removeTemporaryQuests(savedData)
+				playerComponent:LoadDocumentData(savedData)
+
+				document:beforeSave(function()
+					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then return end
+					document:write(makeSaveData(playerComponent.Proxy()))
+				end)
 			end)
 			:catch(function(message)
 				warn(`Player {player.Name}'s data failed to load: {message}`)
@@ -44,27 +73,23 @@ function PlayersService.onStart(self: typeof(PlayersService))
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player, reason: Enum.PlayerExitReason)
-		const component: types.PlayerComponent = self.Players[player]
+		const component: types.PlayerComponent? = self.Players[player]
 		self.Players[player] = nil
 
-		if not component then return end
-		if not component.Proxy then return end
+		const document = self.Documents[player]
+		self.Documents[player] = nil
 
-		const data = component.Proxy()
-
-		for key, value in PlayerDynamicData do
-			data[key] = nil
+		if not component then
+			if document then document:close():catch(warn) end
+			return
 		end
 
+		const data = if component.Proxy then makeSaveData(component.Proxy()) else nil
 		Crane:RemoveComponent(player, "Player")
 
-		const document = self.Documents[player]
-		document:write(data)
-
-		if document ~= nil then
-			self.Documents[player] = nil
-			document:close():catch(warn)
-		end
+		if not document then return end
+		if data then document:write(data) end
+		document:close():catch(warn)
 	end)
 
 	for i, player in Players:GetPlayers() do
@@ -83,7 +108,14 @@ function PlayersService.onStart(self: typeof(PlayersService))
 
 				self.Documents[player] = document
 
-				playerComponent:LoadDocumentData(document:read())
+				local savedData = Crane.Utils.DeepClone(document:read())
+				removeTemporaryQuests(savedData)
+				playerComponent:LoadDocumentData(savedData)
+
+				document:beforeSave(function()
+					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then return end
+					document:write(makeSaveData(playerComponent.Proxy()))
+				end)
 			end)
 			:catch(function(message)
 				warn(`Player {player.Name}'s data failed to load: {message}`)
@@ -105,7 +137,7 @@ function PlayersService.onStart(self: typeof(PlayersService))
 end
 
 function PlayersService:GetPlayer(player: Player)
-	return PlayersService.Players[player]
+	return self.Players[player]
 end
 
 return PlayersService

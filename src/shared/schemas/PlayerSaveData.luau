@@ -1,5 +1,22 @@
 --!strict
 
+export type QuestObjectiveProgress = number
+
+export type QuestSubQuestState = {
+	Objectives: { [string]: QuestObjectiveProgress },
+	CompletedAt: number?,
+}
+
+export type QuestState = {
+	Temporary: boolean?, -- removed before player data is saved
+	StartedAt: number?,
+	CompletedAt: number?, -- set after every SubQuest completes
+	SubQuests: { [string]: QuestSubQuestState },
+	RewardsGranted: { [string]: number },
+}
+
+export type QuestsData = { [string]: QuestState }
+
 export type SkinData = {
 	Id: string, -- id(name) of Skin
 	Spec: string, -- Spec name this skin belongs to
@@ -19,6 +36,7 @@ export type PlayerSaveData = {
 	Experience: number,
 	Level: number,
 	Inventory: { string },
+	Quests: QuestsData,
 
 	SpecBinds: { [string]: { [string]: string } },
 	Skins: { [string]: SkinData }, -- [unique id]: data
@@ -34,6 +52,7 @@ return {
 	Level = 0,
 	Money = 0,
 	Inventory = {},
+	Quests = {},
 
 	SpecBinds = {},
 	Skins = {},
