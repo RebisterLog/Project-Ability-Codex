@@ -11,6 +11,7 @@ export type QuestState = {
 	Temporary: boolean?, -- removed before player data is saved
 	StartedAt: number?,
 	CompletedAt: number?, -- set after every SubQuest completes
+	ClaimedAt: number?, -- set after rewards are granted; blocks a second claim
 	SubQuests: { [string]: QuestSubQuestState },
 	RewardsGranted: { [string]: number },
 }

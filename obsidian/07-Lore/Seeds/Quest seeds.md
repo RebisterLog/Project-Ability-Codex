@@ -2,7 +2,7 @@
 
 ## Test quest
 
-- Code facts: a `Test` quest exists under `src/server/quests/Test/` with a matching config under `src/shared/configs/Quests/Test/`.
+- Code facts: a `Test` quest is configured in `src/shared/configs/Quests/Test.luau` and run by `QuestService`.
 - Purpose in code: minimal working example of the quest pipeline.
 - Lore: [TODO — no story text has been written.]
 - Objectives: [TODO]

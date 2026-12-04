@@ -5,9 +5,7 @@ return function(_context, targets: { Player }, objectiveId: string, amount: numb
 	if #targets == 0 then return "No players selected." end
 
 	const increment = if amount == nil then 1 else amount
-	if increment <= 0 or increment % 1 ~= 0 then
-		return "Amount must be a positive integer."
-	end
+	if increment <= 0 or increment % 1 ~= 0 then return "Amount must be a positive integer." end
 
 	const QuestService = Crane:GetService("QuestService")
 	local results = {}

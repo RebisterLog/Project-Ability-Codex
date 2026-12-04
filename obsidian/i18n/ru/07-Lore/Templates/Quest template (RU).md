@@ -36,8 +36,8 @@
 
 ## Реализация
 
-- Серверный модуль: `src/server/quests/<Id>.luau`
-- Конфиг: `src/shared/configs/Quests/<Id>.luau`
+- Конфиг: `src/shared/configs/Quests/<Id>.luau` (`Temporary`, необязательный `Repeatable`, `SubQuests`, `Rewards`)
+- Рантайм: `src/server/services/QuestService/init.luau`; обработчики наград — в `RewardCallbacks.luau`
 - Гайд: [[Add a quest (RU)]]
 - Связанная механическая заметка: [[Services and dependencies (RU)]]
 

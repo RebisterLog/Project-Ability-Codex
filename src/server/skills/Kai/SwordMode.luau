@@ -49,7 +49,10 @@ function Skill.onInit(self)
 					const animPrefix = self.SwordMode == true and "Sword" or "Hands"
 
 					for i, name in MOVEMENT_ANIMATIONS do
-						self.Character.instance:SetAttribute(name, self:TryGetAsset(`Animations/{animPrefix}{name}`))
+						self.Character.instance:SetAttribute(
+							name,
+							self:TryGetAsset(`Animations/{animPrefix}{name}`)
+						)
 					end
 				end,
 			},

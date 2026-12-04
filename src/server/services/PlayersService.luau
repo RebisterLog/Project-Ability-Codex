@@ -16,9 +16,7 @@ local function removeTemporaryQuests(data: any)
 	if type(data) ~= "table" or type(data.Quests) ~= "table" then return end
 
 	for questId, quest in data.Quests do
-		if type(quest) == "table" and quest.Temporary == true then
-			data.Quests[questId] = nil
-		end
+		if type(quest) == "table" and quest.Temporary == true then data.Quests[questId] = nil end
 	end
 end
 
@@ -62,7 +60,9 @@ function PlayersService.onStart(self: typeof(PlayersService))
 				playerComponent:LoadDocumentData(savedData)
 
 				document:beforeSave(function()
-					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then return end
+					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then
+						return
+					end
 					document:write(makeSaveData(playerComponent.Proxy()))
 				end)
 			end)
@@ -113,7 +113,9 @@ function PlayersService.onStart(self: typeof(PlayersService))
 				playerComponent:LoadDocumentData(savedData)
 
 				document:beforeSave(function()
-					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then return end
+					if self.Players[player] ~= playerComponent or not playerComponent.Proxy then
+						return
+					end
 					document:write(makeSaveData(playerComponent.Proxy()))
 				end)
 			end)

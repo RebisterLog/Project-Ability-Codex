@@ -27,15 +27,21 @@ Progress(player, objectiveId, amount?)
 
 ClaimQuest(player, questId)
 	Claims a completed parent quest. Runs the configured reward handlers from
-	QuestService.RewardCallbacks, then removes the quest. Returns true only when
-	all configured rewards are successful and the quest is removed. A missing or
-	incomplete quest, a failed/missing reward handler, or a duplicate claim
-	returns false. Successful reward types are recorded so a retry after a
-	partial failure skips rewards already granted.
+	QuestService.RewardCallbacks, then marks it ClaimedAt. The quest stays in
+	player data so the client can read which rewards were granted. Returns true
+	only when all configured rewards succeed. A missing, incomplete or already
+	claimed quest, a failed/missing reward handler, or a duplicate claim returns
+	false. Successful reward types are recorded so a retry after a partial
+	failure skips rewards already granted.
 
 RemoveQuest(player, questId)
 	Removes an existing quest without granting rewards. Returns whether a quest
 	was removed.
+
+Repeatable quests
+-----------------
+A claimed quest cannot be given again by default. Repeatable = true in the quest
+config lets GiveQuest reset that quest under the same ID.
 
 Reward handlers
 ---------------
@@ -50,7 +56,8 @@ Temporary quests
 Temporary = true (or a true temporaryOverride) keeps the quest session-only:
 PlayersService removes it from data loaded from and written to persistent
 storage. A false override makes that issued quest persistent.
-]]--
+]]
+--
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Crane = require(ReplicatedStorage.shared.packages.Crane)
 
@@ -58,25 +65,9 @@ const QuestService = Crane:CreateService({
 	Name = "QuestService",
 })
 
+-- `% 1 == 0` is false for NaN and infinity, so no separate guards are needed.
 local function isInteger(value: any): boolean
-	return type(value) == "number"
-		and value == value
-		and value > -math.huge
-		and value < math.huge
-		and value % 1 == 0
-end
-
-local function getQuestConfig(configs: any, questId: string): any
-	if questId == "" then return nil end
-
-	local current = configs
-
-	for segment in string.gmatch(questId, "[^%.]+") do
-		if type(current) ~= "table" then return nil end
-		current = current[segment]
-	end
-
-	return current
+	return type(value) == "number" and value % 1 == 0
 end
 
 local function isSubQuestComplete(
@@ -87,12 +78,16 @@ local function isSubQuestComplete(
 	if type(subQuestDefinition) ~= "table" or type(subQuestDefinition.Objectives) ~= "table" then
 		return false
 	end
-	if type(subQuestState) ~= "table" or type(subQuestState.Objectives) ~= "table" then return false end
+	if type(subQuestState) ~= "table" or type(subQuestState.Objectives) ~= "table" then
+		return false
+	end
 
 	local objectiveCount = 0
 	for objectiveId, maxProgress in subQuestDefinition.Objectives do
 		objectiveCount += 1
-		if type(objectiveId) ~= "string" or not isInteger(maxProgress) or maxProgress <= 0 then return false end
+		if type(objectiveId) ~= "string" or not isInteger(maxProgress) or maxProgress <= 0 then
+			return false
+		end
 
 		local progress = if changedObjectives then changedObjectives[objectiveId] else nil
 		if progress == nil then progress = subQuestState.Objectives[objectiveId] or 0 end
@@ -117,8 +112,13 @@ local function isQuestComplete(
 		local subQuestState = questState.SubQuests[subQuestId]
 		if type(subQuestState) ~= "table" then return false end
 
-		if subQuestState.CompletedAt == nil
-			and not isSubQuestComplete(subQuestDefinition, subQuestState, changedSubQuests[subQuestId])
+		if
+			subQuestState.CompletedAt == nil
+			and not isSubQuestComplete(
+				subQuestDefinition,
+				subQuestState,
+				changedSubQuests[subQuestId]
+			)
 		then
 			return false
 		end
@@ -136,24 +136,42 @@ function QuestService:onStart()
 end
 
 -- Give a parent Quest and initialize every configured SubQuest and Objective.
-function QuestService:GiveQuest(player: Player, questId: string, temporaryOverride: boolean?): boolean
+function QuestService:GiveQuest(
+	player: Player,
+	questId: string,
+	temporaryOverride: boolean?
+): boolean
 	if type(questId) ~= "string" or questId == "" then return false end
 
 	local playerComponent = self.PlayersService:GetPlayer(player)
 	if not playerComponent or not playerComponent.Proxy then return false end
 
-	local definition = getQuestConfig(self.Config, questId)
+	local definition = self.Config[questId]
 	if type(definition) ~= "table" or type(definition.SubQuests) ~= "table" then return false end
 
 	local playerData = playerComponent.Proxy()
-	if type(playerData.Quests) ~= "table" or playerData.Quests[questId] ~= nil then return false end
+	if type(playerData.Quests) ~= "table" then return false end
+
+	local existing = playerData.Quests[questId]
+	if existing ~= nil then
+		if
+			type(existing) ~= "table"
+			or existing.ClaimedAt == nil
+			or definition.Repeatable ~= true
+		then
+			return false
+		end
+	end
 
 	local subQuests = {}
 	local subQuestCount = 0
 
 	for subQuestId, subQuestDefinition in definition.SubQuests do
 		if type(subQuestId) ~= "string" or subQuestId == "" then return false end
-		if type(subQuestDefinition) ~= "table" or type(subQuestDefinition.Objectives) ~= "table" then
+		if
+			type(subQuestDefinition) ~= "table"
+			or type(subQuestDefinition.Objectives) ~= "table"
+		then
 			return false
 		end
 
@@ -175,7 +193,9 @@ function QuestService:GiveQuest(player: Player, questId: string, temporaryOverri
 
 	if subQuestCount == 0 then return false end
 
-	local temporary = if temporaryOverride ~= nil then temporaryOverride else definition.Temporary == true
+	local temporary = if temporaryOverride ~= nil
+		then temporaryOverride
+		else definition.Temporary == true
 	local questData = {
 		Temporary = temporary,
 		StartedAt = DateTime.now().UnixTimestamp,
@@ -195,7 +215,11 @@ function QuestService:GiveQuest(player: Player, questId: string, temporaryOverri
 end
 
 -- An objective event advances the same Objective in every active matching Quest.
-function QuestService:Progress(player: Player, objectiveId: string, amount: number?): (number, { string })
+function QuestService:Progress(
+	player: Player,
+	objectiveId: string,
+	amount: number?
+): (number, { string })
 	if type(objectiveId) ~= "string" or objectiveId == "" then return 0, {} end
 
 	local increment = amount or 1
@@ -216,8 +240,10 @@ function QuestService:Progress(player: Player, objectiveId: string, amount: numb
 		if type(questState) ~= "table" then continue end
 		if questState.CompletedAt ~= nil then continue end
 
-		local questDefinition = getQuestConfig(self.Config, questId)
-		if type(questDefinition) ~= "table" or type(questDefinition.SubQuests) ~= "table" then continue end
+		local questDefinition = self.Config[questId]
+		if type(questDefinition) ~= "table" or type(questDefinition.SubQuests) ~= "table" then
+			continue
+		end
 		if type(questState.SubQuests) ~= "table" then continue end
 
 		local changedSubQuests = {}
@@ -278,14 +304,25 @@ end
 
 -- Grants each configured reward once. Successful reward types are marked only
 -- after their handler succeeds, so a failed handler can be retried on a later claim.
-local function grantQuestRewards(self: any, player: Player, playerComponent: any, questId: string): boolean
+local function grantQuestRewards(
+	self: any,
+	player: Player,
+	playerComponent: any,
+	questId: string
+): boolean
 	local playerProxy = playerComponent.Proxy
 	local playerData = playerProxy()
 	local quests = if type(playerData.Quests) == "table" then playerData.Quests else nil
 	local questState = if quests then quests[questId] else nil
-	local questDefinition = getQuestConfig(self.Config, questId)
+	local questDefinition = self.Config[questId]
 
-	if type(questState) ~= "table" or questState.CompletedAt == nil then return false end
+	if
+		type(questState) ~= "table"
+		or questState.CompletedAt == nil
+		or questState.ClaimedAt ~= nil
+	then
+		return false
+	end
 	if type(questDefinition) ~= "table" then return false end
 
 	local rewards = questDefinition.Rewards
@@ -300,8 +337,6 @@ local function grantQuestRewards(self: any, player: Player, playerComponent: any
 				Args = { "RewardsGranted", {} },
 			},
 		})
-		questState = playerProxy().Quests[questId]
-		if type(questState) ~= "table" or type(questState.RewardsGranted) ~= "table" then return false end
 	end
 
 	local allGranted = true
@@ -321,7 +356,14 @@ local function grantQuestRewards(self: any, player: Player, playerComponent: any
 
 		local success, result = pcall(callback, player, rewardValue, questId, playerComponent)
 		if not success then
-			warn("[QuestService] Reward " .. rewardType .. " failed for " .. questId .. ": " .. tostring(result))
+			warn(
+				"[QuestService] Reward "
+					.. rewardType
+					.. " failed for "
+					.. questId
+					.. ": "
+					.. tostring(result)
+			)
 			allGranted = false
 			continue
 		end
@@ -338,14 +380,12 @@ local function grantQuestRewards(self: any, player: Player, playerComponent: any
 				Args = { rewardType, DateTime.now().UnixTimestamp },
 			},
 		})
-		questState = playerProxy().Quests[questId]
-		if type(questState) ~= "table" or type(questState.RewardsGranted) ~= "table" then return false end
 	end
 
 	return allGranted
 end
 
--- Claims a completed parent Quest, then removes it after every reward succeeds.
+-- Claims a completed parent Quest and marks it claimed after every reward succeeds.
 function QuestService:ClaimQuest(player: Player, questId: string): boolean
 	if type(questId) ~= "string" or questId == "" then return false end
 
@@ -353,8 +393,16 @@ function QuestService:ClaimQuest(player: Player, questId: string): boolean
 	if not playerComponent or not playerComponent.Proxy then return false end
 
 	local playerData = playerComponent.Proxy()
-	local questState = if type(playerData.Quests) == "table" then playerData.Quests[questId] else nil
-	if type(questState) ~= "table" or questState.CompletedAt == nil then return false end
+	local questState = if type(playerData.Quests) == "table"
+		then playerData.Quests[questId]
+		else nil
+	if
+		type(questState) ~= "table"
+		or questState.CompletedAt == nil
+		or questState.ClaimedAt ~= nil
+	then
+		return false
+	end
 
 	local playerClaims = self.ClaimsInProgress[player]
 	if not playerClaims then
@@ -368,14 +416,22 @@ function QuestService:ClaimQuest(player: Player, questId: string): boolean
 		if not grantQuestRewards(self, player, playerComponent, questId) then return false end
 
 		local latestData = playerComponent.Proxy()
-		local latestQuestState = if type(latestData.Quests) == "table" then latestData.Quests[questId] else nil
-		if type(latestQuestState) ~= "table" or latestQuestState.CompletedAt == nil then return false end
+		local latestQuestState = if type(latestData.Quests) == "table"
+			then latestData.Quests[questId]
+			else nil
+		if
+			type(latestQuestState) ~= "table"
+			or latestQuestState.CompletedAt == nil
+			or latestQuestState.ClaimedAt ~= nil
+		then
+			return false
+		end
 
 		playerComponent.Proxy:Patch({
 			{
-				Name = "RemoveDictionary",
-				Path = { "Quests" },
-				Args = { questId },
+				Name = "ChangeValue",
+				Path = { "Quests", questId, "ClaimedAt" },
+				Args = { DateTime.now().UnixTimestamp },
 			},
 		})
 
@@ -383,9 +439,7 @@ function QuestService:ClaimQuest(player: Player, questId: string): boolean
 	end)
 
 	playerClaims[questId] = nil
-	if next(playerClaims) == nil then
-		self.ClaimsInProgress[player] = nil
-	end
+	if next(playerClaims) == nil then self.ClaimsInProgress[player] = nil end
 
 	if not callSucceeded then
 		warn("[QuestService] Claim failed for " .. questId .. ": " .. tostring(claimed))
