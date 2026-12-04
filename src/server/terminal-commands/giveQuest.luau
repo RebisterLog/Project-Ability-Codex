@@ -13,7 +13,7 @@ return {
 		{
 			Type = "quest",
 			Name = "questId",
-			Description = 'Quest config folder, e.g. "Test"',
+			Description = 'Quest config ID, e.g. "Test"',
 		},
 		{
 			Type = "boolean",

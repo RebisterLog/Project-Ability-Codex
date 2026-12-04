@@ -1,5 +1,13 @@
+const ServerScriptService = game:GetService("ServerScriptService")
+const types = require(ServerScriptService.server.types)
+
 return {
-	Currency = function(player: Player, amount: any, questId: string, playerComponent: any)
+	Currency = function(
+		player: Player,
+		amount: any,
+		questId: string,
+		playerComponent: types.PlayerComponent
+	)
 		if type(amount) ~= "number" or amount <= 0 or amount % 1 ~= 0 then
 			error("Currency reward must be a positive integer")
 		end
@@ -7,8 +15,8 @@ return {
 			error("Player proxy is unavailable")
 		end
 
-		local proxy = playerComponent.Proxy
-		local currentMoney = proxy().Money
+		const proxy = playerComponent.Proxy
+		const currentMoney = proxy().Money
 		if type(currentMoney) ~= "number" or currentMoney < 0 or currentMoney % 1 ~= 0 then
 			error("Player currency is invalid")
 		end

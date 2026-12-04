@@ -12,9 +12,9 @@ A curated map of where behaviour lives. Paths are relative to the repository roo
 | Specs | `src/server/specs/` |
 | Components | `src/server/components/` |
 | Player modules | `src/server/player-modules/` |
-| Quests | `src/server/quests/` |
+| Quests | `src/server/services/QuestService/` (configs in `src/shared/configs/Quests/`) |
 | Bot AI | `src/server/services/BotService/` |
-| Terminal commands/hooks | `src/server/terminal-commands/`, `src/server/terminal-hooks/` |
+| Terminal commands/hooks | `src/server/terminal-commands/`, `src/server/terminal-hooks/`, `src/server/terminal-types/` |
 | Public types | `src/server/types.luau` |
 | Enums | `src/server/Enums.luau` |
 

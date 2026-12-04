@@ -12,7 +12,7 @@
 | Репликация VFX | Реализована | `src/server/services/VFXService/`, `src/shared/effects/` |
 | Прокси | Реализованы с patch/subscribe | [[Data schemas and Proxy (RU)]] |
 | AI ботов | Реализован: слот действия, роли, поза | [[Bot combat AI (RU)]] |
-| Квесты | Только минимальный тестовый квест | `src/server/quests/Test/` |
+| Квесты | Квесты на данных: цели, награды, админ-команды; две заготовки | `src/server/services/QuestService/` |
 | UI | Компоненты/views на Fusion, stories и Router | `src/client/ui/` |
 | Терминальные команды | Реализованы | `src/server/terminal-commands/` |
 | Bridge | Реализован, только Studio | [[Bridge (Studio only) (RU)]] |

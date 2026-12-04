@@ -13,7 +13,7 @@ return function(_context, targets: { Player }, questId: string)
 			results,
 			`{player.Name}: {if claimed
 				then "quest claimed"
-				else "could not claim quest (unfinished or reward failed)"}`
+				else "could not claim quest (unfinished, already claimed, or reward failed)"}`
 		)
 	end
 

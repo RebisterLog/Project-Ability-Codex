@@ -2,6 +2,8 @@ const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const ServerScriptService = game:GetService("ServerScriptService")
 
 const Cmdr = require(ReplicatedStorage.shared.packages.Cmdr)
+-- Must run before a client can require CmdrClient.
+Cmdr.Registry:RegisterTypesIn(ServerScriptService.server["terminal-types"])
 
 const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Configuration = ServerScriptService.server.Configuration

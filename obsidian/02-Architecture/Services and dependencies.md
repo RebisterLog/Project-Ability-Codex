@@ -26,7 +26,7 @@ Services are Crane singletons created with `Crane:CreateService({ Name = "..." }
 SkillService  -> SpecService, PathUtil
 SpecService   -> ConfigsService, SkillService
 CombatService -> VFXService
-QuestService  -> GameDataService, ConfigsService
+QuestService  -> PlayersService, ConfigsService
 BotService    -> CombatService, PathUtil, ConfigsService
 ```
 

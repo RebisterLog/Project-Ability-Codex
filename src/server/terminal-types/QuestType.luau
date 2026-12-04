@@ -1,6 +1,6 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local QuestIds = {}
+const QuestIds = {}
 
 for name in require(ReplicatedStorage.shared.configs.Quests) do
 	table.insert(QuestIds, name)
