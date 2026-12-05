@@ -11,7 +11,7 @@ Studio-only. Surfaces:
 - Requires `RunService:IsStudio()`; Ops.Run re-checks. Not present in published game.
 
 ## Round trip
-Fire `{ Id = guid, Op = op, Args = {...} }` on Request; wait for `{ Id, Ok, Value|Error, Ms }` on Response matched by Id. Never yields from Fire, so poll `task.wait()`.
+Subscribe to Response before firing `{ Id = guid, Op = op, Args = {...} }` on Request, then wait for the matching `{ Id, Ok, Value|Error, Ms }` response. Match by Id and use an event-driven wait; do not poll with `task.wait()`.
 
 ## Encoding
 - Responses are tagged plain data. Roblox types become records (`__type="Vector3"`, etc.). `__hasMetatable=true` means snapshot.
@@ -32,4 +32,4 @@ Fire `{ Id = guid, Op = op, Args = {...} }` on Request; wait for `{ Id, Ok, Valu
 
 ## Constraints
 - Operations take effect immediately (no undo).
-- BindableEvent-created thread; slow op blocks only that thread. Agents' wait loop still receives answer.
+- BindableEvent-created thread; a slow operation blocks only that thread. The event-driven response listener still receives the answer.

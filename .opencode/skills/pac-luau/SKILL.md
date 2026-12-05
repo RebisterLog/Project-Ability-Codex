@@ -39,10 +39,15 @@ return Skill
 
 ## Common idioms
 - Optional chaining not available; use `if x ~= nil then`.
-- `task.wait()`/`task.spawn`; avoid deprecated `wait`/`spawn`.
+- Prefer `const` for bindings that are not reassigned. In skills, keep one-use frame values inline in the sequence and put skill-specific data in the returned `SkillData` table, read through `self.Data`.
+- Use `local` helper functions for one-off skill logic; do not make a `Skill` method solely to hold a helper.
+- Never use `task.wait()`. Prefer Sequencer frames for timed skill work and signals for event-driven waits. `task.delay`, `task.defer` and `task.spawn` require a concrete reason and a one-line comment explaining why the normal flow is unsuitable.
 - Use `table.find`, `table.insert`, `table.clear`.
+- Use arrays for ordered collections; use maps only when keyed lookup is needed. Avoid `table.clone` in combat paths unless an independent shallow snapshot is required.
 - Arrays come back from Bridge with string keys + Count.
 - `::` casts; avoid `any` unless necessary (analyze gate).
+- Trust framework-guaranteed values such as `Crane:GetService(...)`, `self.Character` and sequences created unconditionally in `onInit`; validate only optional, changing or externally supplied values.
+- For presentation-only player movement, prefer client-side VFX/animation. Use server movers only for necessary authoritative gameplay motion; avoid bot movers except when physics-driven movement is required.
 
 ## Forbidden/gotchas
 - Vendored packages under `src/shared/packages/*` (Roact, Fusion, Crane, Lapis, etc.) are read-only team rules. Do not edit.

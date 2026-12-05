@@ -25,6 +25,6 @@ local state = self.Proxy()
 Rules: AnyChange fires when subscribed path is prefix of changed path (replacing parent does not notify deeper); exact subs O(1); AnyChange one lookup/segment; patterns scan pattern list; throwing listener reported via warn and doesn't stop batch/OnPatch; no-op patch produces no callback and is not forwarded.
 
 ## Also
-- Keep combat constants/formulas in shared configs.
+- Keep shared combat tuning/formulas in shared configs; keep skill-specific tuning in that skill's `SkillData`, and leave one-use frame values inline in its sequence.
 - Modularize skills; centralize via Spec/Crane.
 - Janitor for all resources (parameters via seq.Cleaner).
