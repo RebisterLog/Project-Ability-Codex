@@ -10,8 +10,8 @@ Create a combat skill module under `src/server/skills/` and wire it into a spec.
 ## Workflow
 
 1. **Find the closest existing skill** and read it — do not invent a structure. `src/server/skills/TEMPLATE.luau` is the canonical stub; `patterns.md` maps intent → example file.
-2. **Copy the idiom, not the numbers**: `const` bindings, `function Skill.onInit(self)`, `self.Cleaner` (a `Crane.Buttler`), `self:GetAsset("Category/Name")`.
-3. **Pick one flow**: a Sequencer (most attacks), a promise over signals (Block), or a direct toggle (Run).
+2. **Copy the idiom, not the numbers**: `const` for immutable bindings, `function Skill.onInit(self)`, `self.Cleaner` (a `Crane.Buttler`), `self:GetAsset("Category/Name")`. Keep one-use frame values inline; put skill-specific data in the `SkillData` table and read it through `self.Data`.
+3. **Choose the flow the skill needs**: a Sequencer, a promise over signals, or a direct toggle. For distinct outcomes such as miss vs. successful grab/throw, use separate sequences when that keeps each path and its cleanup clear. Store the initial sequence as `self.Sequence`; create/store the follow-up sequence only when its branch starts.
 4. **Read only the references you need**, from the index at the bottom.
 5. **Register**: add the module key to the spec's `Skills` table and a bind to `src/shared/configs/Specs.luau`.
 6. **Verify** with `lune run tools/format.luau --fix --src`, then `lune run tools/context.luau` / `lune run tools/impact.luau <target>`. There is no test runner; sanity-check in Studio.
@@ -28,7 +28,13 @@ These are the highest-frequency mistakes. They are expanded in the references.
 - A **guard-breaking** hit must set `PerfectBlockable = false`: a perfect block parries first, and `BlockBreak` never applies in that branch (`Block.luau:89-96`). Leaving it `true` produces a finisher that can never break a held guard.
 - `DisplayName` is required. The module **filename** is the skill `Id` and must equal the key in the spec's `Skills` table; the string value (`~/skills/...`) is only a convention.
 - Every bind is hold-to-cast on the server. Long casts should release on `self.Deactivated` rather than assuming a single press.
-- Top-level bindings use `const`. Add `--!native` / `--!optimize 2` only for genuinely hot server combat code.
+- Use `const` for immutable imports, services, cached assets and computed bindings; use `local` for local helper functions. Do not hoist one-use frame numbers or skill-only tuning above the `Skill` table: keep frame literals in `Frames`, and put tunable skill data in the table for access through `self.Data`.
+- Keep helper logic local to the skill when it is only used there. Use `Skill` methods for lifecycle callbacks or behavior genuinely shared by the skill, not to avoid local functions.
+- Keep arrays as arrays and use `table.find`, `table.insert`, `table.remove` and `table.clear`. Avoid `table.clone` in combat paths; `CombatService:Attack` already clones and freezes `Info`. Clone only when independent shallow ownership is needed.
+- Trust framework guarantees (`Crane:GetService`, `self.Character`, and an unconditionally created `self.Sequence`). Do not guard that sequence with `if self.Sequence` in `Activate` or `Interrupt`; guard an alternate sequence only if its branch may not have created it. Validators should contain only checks that can actually change or invalidate the cast.
+- Use client-side VFX/animation for presentation-only player movement. Use server movers only for necessary authoritative gameplay motion; avoid bot movers except when the bot genuinely needs physics-driven movement.
+- A skill is interruptible when it has an active cast window without `Armor`; inspect the sequence frames rather than guessing from the skill type. `Interrupt` is the handler for being interrupted while active, not normal completion/deactivation. Provide cleanup there and use the `Interruptable` tag when the bot AI needs to recognize the cast as interruptible. `Armor` during the active cast prevents interruption for that protected window.
+- Never use `task.wait`. Prefer Sequencer frames and signals. Use `task.delay`, `task.defer` or `task.spawn` only when no suitable synchronous, Sequencer or event-driven option fits; explain the specific reason in a one-line comment and track cleanup.
 
 ## Minimal correct stub
 
@@ -90,14 +96,12 @@ function Skill.onInit(self)
 end
 
 function Skill.Activate(self)
-	if self.Sequence then
-		self.Sequence:Play()
-		self.Sequence:Await()
-	end
+	self.Sequence:Play()
+	self.Sequence:Await()
 end
 
 function Skill.Interrupt(self)
-	if self.Sequence then self.Sequence:Stop() end
+	self.Sequence:Stop()
 end
 
 return Skill
@@ -105,28 +109,9 @@ return Skill
 
 Treat this as a skeleton: real skills frequently differ, and `Enums`/`VFXService` locals must be declared as in `TEMPLATE.luau`.
 
-## Header comment block
+## Comments and assets
 
-Put a block comment above `const Skill` describing the skill and **every asset it reads**, so the spec's skin config can be checked:
-
-```luau
---[=[ SKILL_NAME
-
-   Short description: what it does and when it is used.
-
-   ASSETS:
-   Animations
-      NAME : Animation for [action]
-   Sounds
-      NAME : Sound for [effect]
-   Models
-      NAME : (BasePart) VFX part for [purpose]
-   Stats
-      NAME : CFrame / Vector3 / number used for [tuning]
-]=]
-```
-
-Use `GetAsset` for required assets and `TryGetAsset` for optional ones with an `or` default. Omit unused categories. Note: only a minority of existing skills have this block — still write it for new code.
+Do not add a large asset-list comment above the skill. The `GetAsset`/`TryGetAsset` calls and skin config are the source of truth. Add only a short one-line comment when a non-obvious combat invariant or engine behavior needs explanation. Use `GetAsset` for required assets and `TryGetAsset` for optional ones with an `or` default.
 
 ## Registration
 

@@ -34,11 +34,12 @@ There is no asset folder or generator in the repo — `default.project.json` map
 
 ## Rules that break code if ignored
 
-- Use `const`, not `local`, for top-level bindings. The old `Configuration.ConfigsFolder.Value` indirection is gone: configs live at `ReplicatedStorage.shared.configs`.
+- Use `const` for immutable imports, services and config bindings. In skill bodies, keep one-use frame values inline and put skill-specific data in the skill's `SkillData` table for access through `self.Data`. The old `Configuration.ConfigsFolder.Value` indirection is gone: configs live at `ReplicatedStorage.shared.configs`.
 - The `Skills` map's values (`~/skills/Dash`, `@Specs/Name/Skill`) are **naming conventions only**. Resolution is by module name; the key must equal the skill module's filename.
 - Skin configs use `helpers.luau` factories (`idleAnimation`, `movementAnimation`, `actionAnimation`, `loopedAnimation`, `sound`). Real asset keys are `Idle/Walk/Run/Jump/FreeFall`, `Punch1..4`, `Dash*`, `Block`, `Grab`/`GrabThrow`/`GrabThrowVictim`, `VFXs`, `Stand` — not the old `StandOffGrab*`/`PunchHit`/`StartHitFrame`/`EndHitFrame`.
 - `Stats.Grab` only needs `AnimationOffset` and `FinalFrame` — the other frame fields are never read by `Grab.luau`.
 - Binds are **required**: a missing bind warns and skips the skill. Every bind is hold-to-cast; there is no `Hold` field.
+- For bot skill preferences, `CanInterrupt = true` means the bot may use that quick skill to interrupt an opponent; it does not describe the target's state. The target skill should have working `Interrupt` cleanup and the `Interruptable` tag, and is interruptible only during active frames without `Armor`.
 - A SubSpec is declared with `Type = "SubSpec"` in `Specs.luau` — that is the single source of truth for slot routing. The main spec owns body movement animations; the subspec does not (`Spec:Init({ Movement = false })`).
 - Non-default skins need explicit ownership (`addSkin`) and equip (`changeSkin`) commands; they are not automatically available to players.
 - `ReplicatedStorage.assets` is lowercase `assets`; there is no `Music/` folder in use.
