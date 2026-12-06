@@ -125,10 +125,7 @@ function Skill:onInit()
 						})
 					end
 
-					-- Dust burst stays in the world at the cast position: a CFrame
-					-- origin makes EmitParticle anchor the clone instead of welding
-					-- it to the character. CFrame.identity is required to trigger
-					-- PivotTo and adds no actual offset.
+					-- Dust burst stays at the cast position and faces the dash direction.
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						Particle = self:GetAsset("Models/DashEffect"),
 						Origin = RootPart.Position,

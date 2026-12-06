@@ -1,7 +1,7 @@
 ---
 description: Independently evaluates PAC style, simplicity, and implementation efficiency
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash-1017
+model: opencode-go/glm-5.3-flash
 permissions:
   - action: "*"
     resource: "*"
