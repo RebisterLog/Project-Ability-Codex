@@ -14,3 +14,6 @@ cli.json
 .obsidian/
 .superpowers/
 
+node_modules/
+tools/rag/.cache/
+

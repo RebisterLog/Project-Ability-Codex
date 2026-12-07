@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rag:index": "node tools/rag/index.mjs",
+    "rag:smoke": "node tools/rag/smoke.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@opencode/plugin": "2.4.5"
+  }
+}
