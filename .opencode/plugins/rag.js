@@ -4,6 +4,8 @@ import { promisify } from "node:util";
 
 import { Plugin } from "@opencode/plugin";
 
+import { formatToolError } from "../../tools/rag/lib.mjs";
+
 const run = promisify(execFile);
 
 export default Plugin.define({
@@ -34,7 +36,7 @@ export default Plugin.define({
             });
             return { content: stdout };
           } catch (error) {
-            return { content: `rag_search failed: ${error.stderr || error.message}` };
+            return { content: formatToolError(error) };
           }
         },
       });

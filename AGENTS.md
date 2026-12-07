@@ -11,7 +11,7 @@ Documentation lives in `obsidian/` (English, canonical) with a complete Russian 
 - Vendored libraries under `src/shared/packages/` are read-only and skipped by the formatter.
 - Line endings are mixed CRLF/LF. Do not force a global conversion.
 - Verification: there is no automated verification suite. Format with `lune run tools/format.luau --fix --src`; inspect with `lune run tools/context.luau` and `lune run tools/impact.luau <target>`; playtest manually in Studio.
-- Semantic docs search: the `rag_search` tool searches project docs and Roblox docs; rebuild the snapshot with `npm run rag:index`.
+- Semantic docs search: the `rag_search` tool searches project docs and Roblox docs; on a fresh clone run `npm install` then `npm run rag:index` once (first build downloads the model and Roblox snapshot).
 
 ## Route by task
 

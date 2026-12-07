@@ -115,6 +115,11 @@ export function readIndex(dir = CACHE_DIR) {
   return { ...metadata, vectors };
 }
 
+export function formatToolError(error) {
+  const detail = [error.stdout, error.stderr].filter(Boolean).join("") || error.message;
+  return `rag_search failed: ${detail}`;
+}
+
 export function search(index, queryVector, { source, limit = 5 } = {}) {
   const queryNorm = Math.sqrt(queryVector.reduce((sum, value) => sum + value ** 2, 0));
   const hits = [];

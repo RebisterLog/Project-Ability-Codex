@@ -12,6 +12,7 @@ import {
   search,
   embedQuery,
   loadEmbedder,
+  formatToolError,
 } from "./lib.mjs";
 
 const unitOnly = process.argv.includes("--unit");
@@ -79,7 +80,17 @@ if (unitOnly) {
     assert.ok(!source.includes("process.execPath"), "plugin uses process.execPath (OpenCode binary in server)");
   });
 
-  console.log(`unit smoke: ${passed.length}/4 passed`);
+  await checkAsync("tool error keeps CLI stdout guidance", async () => {
+    const message = formatToolError({
+      stdout: "RAG index missing. Run npm run rag:index first.\n",
+      stderr: "",
+      message: "Command failed: node query.mjs",
+    });
+    assert.ok(message.includes("RAG index missing. Run npm run rag:index first."), "stdout guidance was discarded");
+    assert.ok(!message.includes("Command failed: node"), "generic command failure masked the guidance");
+  });
+
+  console.log(`unit smoke: ${passed.length}/5 passed`);
 } else {
   const embedder = await loadEmbedder();
   const index = readIndex(CACHE_DIR);
