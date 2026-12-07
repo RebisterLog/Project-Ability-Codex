@@ -21,6 +21,9 @@ permissions:
   - action: skill
     resource: "*"
     effect: allow
+  - action: rag_search
+    resource: "*"
+    effect: allow
   - action: Roblox_Studio_list_roblox_studios
     resource: "*"
     effect: allow

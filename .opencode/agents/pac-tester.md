@@ -18,6 +18,9 @@ permissions:
   - action: skill
     resource: "*"
     effect: allow
+  - action: rag_search
+    resource: "*"
+    effect: allow
   - action: shell
     resource: "lune run tools/check.luau*"
     effect: allow

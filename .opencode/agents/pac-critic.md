@@ -18,6 +18,9 @@ permissions:
   - action: skill
     resource: "*"
     effect: allow
+  - action: rag_search
+    resource: "*"
+    effect: allow
   - action: external_directory
     resource: "*"
     effect: deny
