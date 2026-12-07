@@ -73,7 +73,13 @@ if (unitOnly) {
     assert.ok(source.includes("passage: "), "E5 passage prefix missing");
   });
 
-  console.log(`unit smoke: ${passed.length}/3 passed`);
+  await checkAsync("plugin invokes node, not the OpenCode executable", async () => {
+    const source = await readFile(path.join(ROOT_DIR, ".opencode/plugins/rag.js"), "utf8");
+    assert.ok(source.includes('run("node", args'), "plugin does not invoke node explicitly");
+    assert.ok(!source.includes("process.execPath"), "plugin uses process.execPath (OpenCode binary in server)");
+  });
+
+  console.log(`unit smoke: ${passed.length}/4 passed`);
 } else {
   const embedder = await loadEmbedder();
   const index = readIndex(CACHE_DIR);

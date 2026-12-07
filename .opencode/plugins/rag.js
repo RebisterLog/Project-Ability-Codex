@@ -28,7 +28,7 @@ export default Plugin.define({
           if (input.source) args.push("--source", input.source);
           if (input.limit) args.push("--limit", String(input.limit));
           try {
-            const { stdout } = await run(process.execPath, args, {
+            const { stdout } = await run("node", args, {
               cwd: ctx.location.directory,
               maxBuffer: 4 * 1024 * 1024,
             });
