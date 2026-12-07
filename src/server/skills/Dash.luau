@@ -32,11 +32,11 @@
 
 const Players = game:GetService("Players")
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
-const RunService = game:GetService("RunService")
 const ServerScriptService = game:GetService("ServerScriptService")
 
 const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Enums = require(ServerScriptService.server.Enums)
+const types = require(ServerScriptService.server.types)
 const DashMovement = require(ReplicatedStorage.shared.DashMovement)
 
 const Config = DashMovement.Config
@@ -48,7 +48,7 @@ local function stopDash(self)
 	self.Cleaner:Remove("DashMover")
 end
 
-local Skill = {
+const Skill: types.SkillData = {
 	DisplayName = "Dash",
 	Cooldown = Config.Cooldown,
 	SkillCharacters = {
@@ -101,7 +101,6 @@ function Skill:onInit()
 					const direction = DashMovement.GetDashDirection(Normal)
 					const moveDirection =
 						DashMovement.GetDirection(Humanoid.MoveDirection, RootPart.CFrame)
-					self.LastDashMoveDirection = moveDirection
 
 					const isPlayer = Players:GetPlayerFromCharacter(character.instance) ~= nil
 					if not isPlayer then

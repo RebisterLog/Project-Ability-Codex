@@ -11,7 +11,12 @@ type SavedProperty = {
 	Value: any,
 }
 
-const Active: { [Model]: { SavedProperty } } = {}
+type ActiveState = {
+	Saved: { SavedProperty },
+	Connection: RBXScriptConnection,
+}
+
+const Active: { [Model]: ActiveState } = {}
 
 const function saveProperty(saved: { SavedProperty }, object: Instance, property: string)
 	table.insert(saved, {
@@ -30,6 +35,19 @@ local function restoreProperties(saved: { SavedProperty })
 	table.clear(saved)
 end
 
+local function release(character: Model, restore: boolean)
+	const state = Active[character]
+	if not state then return end
+
+	Active[character] = nil
+	state.Connection:Disconnect()
+	if restore then
+		restoreProperties(state.Saved)
+	else
+		table.clear(state.Saved)
+	end
+end
+
 return {
 	Validate = function(self, data: GhostFormData)
 		return data ~= nil
@@ -41,19 +59,18 @@ return {
 		const character = data.Character
 		if not character then return end
 
-		const previous = Active[character]
-		if previous then
-			Active[character] = nil
-			restoreProperties(previous)
-		end
+		release(character, true)
 
 		const saved: { SavedProperty } = {}
 
 		for _, part in character:QueryDescendants("BasePart") :: { BasePart } do
 			saveProperty(saved, part, "Color")
 			part.Color = GHOST_COLOR
-			saveProperty(saved, part, "Transparency")
-			part.Transparency = 0
+			-- Parts already at Transparency 1 (e.g. HumanoidRootPart) must stay invisible.
+			if part.Transparency < 1 then
+				saveProperty(saved, part, "Transparency")
+				part.Transparency = 0
+			end
 
 			if part:IsA("MeshPart") then
 				saveProperty(saved, part, "TextureContent")
@@ -69,23 +86,25 @@ return {
 		for _, texture in character:QueryDescendants("Decal,Texture") :: { Decal | Texture } do
 			saveProperty(saved, texture, "Color3")
 			texture.Color3 = GHOST_COLOR
-			saveProperty(saved, texture, "Transparency")
-			texture.Transparency = 0
+			if texture.Transparency < 1 then
+				saveProperty(saved, texture, "Transparency")
+				texture.Transparency = 0
+			end
 			saveProperty(saved, texture, "TextureContent")
 			texture.TextureContent = GHOST_TEXTURE
 		end
 
-		Active[character] = saved
+		const connection = character.Destroying:Connect(function()
+			Active[character] = nil
+			table.clear(saved)
+		end)
+		Active[character] = { Saved = saved, Connection = connection }
 	end,
 
 	onStop = function(self, data: GhostFormData)
 		const character = data.Character
 		if not character then return end
 
-		const saved = Active[character]
-		if not saved then return end
-
-		Active[character] = nil
-		restoreProperties(saved)
+		release(character, true)
 	end,
 }

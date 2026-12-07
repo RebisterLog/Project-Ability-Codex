@@ -5,7 +5,7 @@
 
 	ASSETS
 	- Animations/Punch1, Punch2, Punch3 (Ghost.None)
-	- Sounds/Punch1, Punch2, Punch3 (expected; Sounds folder is empty until config integration)
+	- Sounds/Punch1, Punch2, Punch3 (optional; resolved with TryGetAsset)
 	- Stats: MaxCombo = 3, ComboCooldown = 1.5, ComboResetTime = 1.5
 ]]
 

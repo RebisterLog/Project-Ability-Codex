@@ -3,10 +3,12 @@
 
 --[[
 	Smoke (Ghost, unique)
-	Lock movement and rotation during startup, then 30 hitbox ticks (every 2
-	frames, frames 45-103) against a large area fixed at the cast-start
-	position. Movement is restored on the first tick. The fog stays at that
-	origin and GhostForm is a client-only 8-second presentation layer.
+	Lock movement and rotation during startup. At frame45 a detached fog
+	sequence starts and owns 30 hitbox ticks (every 2 frames, absolute 45-103)
+	against a large area fixed at the cast-start position. Its first tick
+	releases movement and starts the sound, dust and the 8-second GhostForm
+	timer. The main cast ends at frame46 so the skill's Active guard clears
+	promptly; the fog and form are owned by self.Cleaner and not awaited.
 
 	ASSETS
 	- Animations/Smoke
@@ -77,7 +79,6 @@ function Skill:onInit()
 					seq.Cleaner:Set("NoRotate", character:AddParameter("NoRotate", true))
 
 					self.CastOrigin = RootPart.CFrame
-					self.FogStopped = false
 
 					VFXService:StartEffect(Players:GetPlayers(), "Animation", {
 						Character = character.instance,
@@ -95,96 +96,111 @@ function Skill:onInit()
 
 			{
 				45,
-				function(seq, frame)
-					const targets = CombatService:Hitbox({
-						Skill = self,
-						Caster = character,
-						Info = {
-							Size = AttackInfo.Hitbox.Size,
-							Origin = self.CastOrigin,
-						},
-					}) :: { types.Character }
+				function()
+					-- Detached so the 30-tick fog does not hold the skill's Active guard.
+					const field = self.Cleaner:Set(
+						"SmokeField",
+						CombatService.CreateSequence(character, {
+							Frames = {
+								{
+									0,
+									function(seq, frame)
+										const targets = CombatService:Hitbox({
+											Skill = self,
+											Caster = character,
+											Info = {
+												Size = AttackInfo.Hitbox.Size,
+												Origin = self.CastOrigin,
+											},
+										}) :: { types.Character }
 
-					for _, target in targets do
-						CombatService:Attack({
-							Skill = self,
-							Attacker = character,
-							Victim = target,
-							Info = AttackInfo,
-						})
-					end
+										for _, target in targets do
+											CombatService:Attack({
+												Skill = self,
+												Attacker = character,
+												Victim = target,
+												Info = AttackInfo,
+											})
+										end
 
-					if frame == 45 then
-						seq.Cleaner:Remove("WalkSpeed")
-						seq.Cleaner:Remove("JumpPower")
-						seq.Cleaner:Remove("NoRotate")
+										if frame == 0 then
+											self.Sequence.Cleaner:Remove("WalkSpeed")
+											self.Sequence.Cleaner:Remove("JumpPower")
+											self.Sequence.Cleaner:Remove("NoRotate")
 
-						if smokeSound then
-							VFXService:StartEffect(Players:GetPlayers(), "Sound", {
-								Origin = RootPart,
-								Sound = smokeSound,
-							})
-							seq.Cleaner:Add(function()
-								VFXService:StopEffect(Players:GetPlayers(), "Sound", {
-									Origin = RootPart,
-									Sound = smokeSound,
-								})
-							end)
-						end
+											self.FogStopped = false
+											seq.Cleaner:Add(stopFog)
 
-						self.FogUUID = os.clock()
-						VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
-							UUID = self.FogUUID,
-							Particle = dustVFX,
-							Origin = self.CastOrigin,
-							Offset = CFrame.identity,
-						})
-						seq.Cleaner:Add(stopFog)
+											if smokeSound then
+												VFXService:StartEffect(Players:GetPlayers(), "Sound", {
+													Origin = RootPart,
+													Sound = smokeSound,
+												})
+												seq.Cleaner:Add(function()
+													VFXService:StopEffect(Players:GetPlayers(), "Sound", {
+														Origin = RootPart,
+														Sound = smokeSound,
+													})
+												end)
+											end
 
-						-- The 8-second form outlives the cast; it must not hold the
-						-- skill's Active guard, so its timer is detached and owned
-						-- by the skill cleaner instead of awaited.
-						const formTimer = self.Cleaner:Set(
-							"GhostFormTimer",
-							CombatService.CreateSequence(character, {
-								Frames = {
-									{
-										0,
-										function(timer)
-											VFXService:StartEffect(
-												Players:GetPlayers(),
-												"GhostForm",
-												{
-													Character = character.instance,
-												}
+											self.FogUUID = os.clock()
+											VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+												UUID = self.FogUUID,
+												Particle = dustVFX,
+												Origin = self.CastOrigin,
+												Offset = CFrame.identity,
+											})
+
+											-- The 8-second form outlives the cast; detached and owned by self.Cleaner.
+											const formTimer = self.Cleaner:Set(
+												"GhostFormTimer",
+												CombatService.CreateSequence(character, {
+													Frames = {
+														{
+															0,
+															function(timer)
+																VFXService:StartEffect(
+																	Players:GetPlayers(),
+																	"GhostForm",
+																	{
+																		Character = character.instance,
+																	}
+																)
+																timer.Cleaner:Add(function()
+																	VFXService:StopEffect(
+																		Players:GetPlayers(),
+																		"GhostForm",
+																		{
+																			Character = character.instance,
+																		}
+																	)
+																end)
+															end,
+														},
+
+														{ 480 },
+													},
+												}),
+												"Destroy"
 											)
-											timer.Cleaner:Add(function()
-												VFXService:StopEffect(
-													Players:GetPlayers(),
-													"GhostForm",
-													{
-														Character = character.instance,
-													}
-												)
-											end)
-										end,
-									},
+											formTimer:Play()
+										end
 
-									{ 480 },
+										if frame == 58 then stopFog() end
+									end,
+									58,
+									Interval = 2,
 								},
-							}),
-							"Destroy"
-						)
-						formTimer:Play()
-					end
-
-					if frame == 103 then stopFog() end
+							},
+						}),
+						"Destroy"
+					)
+					field:Play()
 				end,
-				103,
-				Interval = 2,
 			},
 
-			{ 121 },
+			{ 46 },
 		},
 	}))
 end
