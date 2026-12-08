@@ -52,6 +52,8 @@ The validator key is **`Validator`**. `Validate = function() ... end` is silentl
 
 ## Scoped cleanup
 
+Ghost's `Smoke` prepares two sequences once in `onInit`: the cast and the detached fog. The fog sequence owns GhostForm until frame 480, while hitbox ticks, particles and sound end at frame 58. Both sequences belong to `self.Cleaner`; restarting the fog stops its previous run first. A skill-owned `Timescale` watcher keeps both sequences updated across runs because `seq.Cleaner` removes the factory watcher on the first stop.
+
 `seq.Cleaner` is a `Crane.Buttler`:
 
 | Method | Meaning |

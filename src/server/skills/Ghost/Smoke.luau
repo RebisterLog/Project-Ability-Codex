@@ -69,6 +69,83 @@ function Skill:onInit()
 		VFXService:StopEffect(Players:GetPlayers(), "EmitParticle", { UUID = self.FogUUID })
 	end
 
+	self.FogSequence = self.Cleaner:Add(CombatService.CreateSequence(character, {
+		Frames = {
+			{
+				0,
+				function(seq, frame)
+					const targets = CombatService:Hitbox({
+						Skill = self,
+						Caster = character,
+						Info = {
+							Size = AttackInfo.Hitbox.Size,
+							Origin = self.CastOrigin,
+						},
+					}) :: { types.Character }
+
+					for _, target in targets do
+						CombatService:Attack({
+							Skill = self,
+							Attacker = character,
+							Victim = target,
+							Info = AttackInfo,
+						})
+					end
+
+					if frame == 0 then
+						self.Sequence.Cleaner:Remove("WalkSpeed")
+						self.Sequence.Cleaner:Remove("JumpPower")
+						self.Sequence.Cleaner:Remove("NoRotate")
+
+						self.FogStopped = false
+						seq.Cleaner:Add(stopFog)
+
+						if smokeSound then
+							VFXService:StartEffect(Players:GetPlayers(), "Sound", {
+								Origin = RootPart,
+								Sound = smokeSound,
+							})
+							seq.Cleaner:Set("Sound", function()
+								VFXService:StopEffect(Players:GetPlayers(), "Sound", {
+									Origin = RootPart,
+									Sound = smokeSound,
+								})
+							end)
+						end
+
+						self.FogUUID = os.clock()
+						VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
+							UUID = self.FogUUID,
+							Particle = dustVFX,
+							Origin = self.CastOrigin,
+							Offset = CFrame.identity,
+						})
+
+						VFXService:StartEffect(Players:GetPlayers(), "GhostForm", {
+							Character = character.instance,
+						})
+						seq.Cleaner:Add(function()
+							VFXService:StopEffect(Players:GetPlayers(), "GhostForm", {
+								Character = character.instance,
+							})
+						end)
+					end
+				end,
+				58,
+				Interval = 2,
+			},
+			{
+				58,
+				function(seq)
+					stopFog()
+					seq.Cleaner:Remove("Sound")
+				end,
+			},
+
+			{ 480 },
+		},
+	}))
+
 	self.Sequence = self.Cleaner:Add(CombatService.CreateSequence(character, {
 		Frames = {
 			{
@@ -98,111 +175,20 @@ function Skill:onInit()
 				45,
 				function()
 					-- Detached so the 30-tick fog does not hold the skill's Active guard.
-					const field = self.Cleaner:Set(
-						"SmokeField",
-						CombatService.CreateSequence(character, {
-							Frames = {
-								{
-									0,
-									function(seq, frame)
-										const targets = CombatService:Hitbox({
-											Skill = self,
-											Caster = character,
-											Info = {
-												Size = AttackInfo.Hitbox.Size,
-												Origin = self.CastOrigin,
-											},
-										}) :: { types.Character }
-
-										for _, target in targets do
-											CombatService:Attack({
-												Skill = self,
-												Attacker = character,
-												Victim = target,
-												Info = AttackInfo,
-											})
-										end
-
-										if frame == 0 then
-											self.Sequence.Cleaner:Remove("WalkSpeed")
-											self.Sequence.Cleaner:Remove("JumpPower")
-											self.Sequence.Cleaner:Remove("NoRotate")
-
-											self.FogStopped = false
-											seq.Cleaner:Add(stopFog)
-
-											if smokeSound then
-												VFXService:StartEffect(Players:GetPlayers(), "Sound", {
-													Origin = RootPart,
-													Sound = smokeSound,
-												})
-												seq.Cleaner:Add(function()
-													VFXService:StopEffect(Players:GetPlayers(), "Sound", {
-														Origin = RootPart,
-														Sound = smokeSound,
-													})
-												end)
-											end
-
-											self.FogUUID = os.clock()
-											VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
-												UUID = self.FogUUID,
-												Particle = dustVFX,
-												Origin = self.CastOrigin,
-												Offset = CFrame.identity,
-											})
-
-											-- The 8-second form outlives the cast; detached and owned by self.Cleaner.
-											const formTimer = self.Cleaner:Set(
-												"GhostFormTimer",
-												CombatService.CreateSequence(character, {
-													Frames = {
-														{
-															0,
-															function(timer)
-																VFXService:StartEffect(
-																	Players:GetPlayers(),
-																	"GhostForm",
-																	{
-																		Character = character.instance,
-																	}
-																)
-																timer.Cleaner:Add(function()
-																	VFXService:StopEffect(
-																		Players:GetPlayers(),
-																		"GhostForm",
-																		{
-																			Character = character.instance,
-																		}
-																	)
-																end)
-															end,
-														},
-
-														{ 480 },
-													},
-												}),
-												"Destroy"
-											)
-											formTimer:Play()
-										end
-
-										if frame == 58 then stopFog() end
-									end,
-									58,
-									Interval = 2,
-								},
-							},
-						}),
-						"Destroy"
-					)
-					field:Play()
+					self.FogSequence:Stop()
+					self.FogSequence:Play()
 				end,
 			},
 
 			{ 46 },
 		},
 	}))
+
+	-- Sequence cleaners discard CreateSequence's Timescale watcher after the first run.
+	self.Cleaner:Add(character:WatchParameter("Timescale", function(value)
+		self.Sequence:AdjustSpeed(value)
+		self.FogSequence:AdjustSpeed(value)
+	end))
 end
 
 function Skill:Activate()
