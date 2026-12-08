@@ -36,8 +36,8 @@
 
 ## Implementation
 
-- Server module: `src/server/quests/<Id>.luau`
-- Config: `src/shared/configs/Quests/<Id>.luau`
+- Config: `src/shared/configs/Quests/<Id>.luau` (`Temporary`, optional `Repeatable`, `SubQuests`, `Rewards`)
+- Runtime: `src/server/services/QuestService/init.luau`; reward handlers in `RewardCallbacks.luau`
 - How-to: [[Add a quest]]
 - Related mechanic note: [[Services and dependencies]]
 

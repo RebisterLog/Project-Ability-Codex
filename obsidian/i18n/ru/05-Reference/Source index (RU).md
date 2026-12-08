@@ -12,9 +12,9 @@
 | Спеки | `src/server/specs/` |
 | Компоненты | `src/server/components/` |
 | Player-модули | `src/server/player-modules/` |
-| Квесты | `src/server/quests/` |
+| Квесты | `src/server/services/QuestService/` (конфиги в `src/shared/configs/Quests/`) |
 | AI ботов | `src/server/services/BotService/` |
-| Терминальные команды/хуки | `src/server/terminal-commands/`, `src/server/terminal-hooks/` |
+| Терминальные команды/хуки | `src/server/terminal-commands/`, `src/server/terminal-hooks/`, `src/server/terminal-types/` |
 | Публичные типы | `src/server/types.luau` |
 | Перечисления | `src/server/Enums.luau` |
 

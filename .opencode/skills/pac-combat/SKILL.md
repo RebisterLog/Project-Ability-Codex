@@ -9,7 +9,7 @@ This is a **map**, not a tutorial. For authoring code, use `create-combat-skill`
 
 ## Pipeline
 
-`StartSkill` packet → `SkillService` → `Skill:Validate()` (`Checks`, `NoSkillCast`, enabled, `Restand`, cooldown; metadata from `ClientStateService`) → `Spec:ActivateSkill` (global busy check) → `Skill:Activate` (sets `Active`/`Holding`, adds the `CastingSkill` guard for the whole cast) → Sequencer frames → `CombatService:Hitbox` → `CombatService:Attack` → Hook stacks → VFX packets + Proxy replication. `Deactivate` fires `Deactivated` only while `Holding`; `Interrupt` runs only while `Active` and is auto-connected to `CombatService.Interrupted` when the module defines `Interrupt`.
+`StartSkill` packet → `SkillService` → `Skill:Validate()` (`Checks`, `NoSkillCast`, enabled, `Restand`, cooldown; metadata from `ClientStateService`) → `Spec:ActivateSkill` (global busy check) → `Skill:Activate` (sets `Active`/`Holding`, adds the `CastingSkill` guard for the whole cast) → Sequencer frames → `CombatService:Hitbox` → `CombatService:Attack` → Hook stacks → VFX packets + Proxy replication. `Deactivate` fires `Deactivated` only while `Holding`; `Interrupt` runs only while `Active` and is auto-connected to `CombatService.Interrupted` when the module defines `Interrupt`. It handles interruption cleanup, not normal completion or release. A cast without `Armor` is interruptible; `Armor` protects the frames where it is active. Add the `Interruptable` tag only when the skill has working interruption cleanup and bot AI should recognize the cast as interruptible.
 
 Construction: `Character.SetSpec:187-220` → `SpecService.CreateSpec:74-120` (skills by **module name**, binds required) → `created:Init({ Movement = slot == "Spec" })` at `:217` → `Spec.Init:37-63` → each `Skill.Init:172-192`.
 
@@ -43,7 +43,7 @@ All five `Block` fields are **required booleans**: `Blockable`, `PerfectBlockabl
 
 ## Character parameters
 
-`AddParameter(name, value)` returns `{ Value, Cleaner, Destroy }`; layers fold by parser, not "newest wins": lowest for `MaxWalkSpeed`/`MaxJumpPower`, highest for `MinWalkSpeed`/`IFrames`, priority for `Stun`, multiplicative for `Timescale`/damage/cooldown multipliers, OR for booleans, last for `CastingSkill`. Names include `MaxWalkSpeed`, `MinWalkSpeed`, `MaxJumpPower`, `IFrames`, `Stun`, `Armor`, `Timescale`, `Ragdoll`, `Restrain`, `NoCollision`, `NoRotate`, `NoSkillCast`, `CastingSkill`, `CooldownMultiplier`, `DamageMultiplier`, damage/heal receival multipliers, `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoDeath`, `DamageHold`, `HamonCharge`. Helpers: `GetParameter`, `SetParameterValue`, `RefreshParameter`, `WatchParameter`. Server code uses `const`.
+`AddParameter(name, value)` returns `{ Value, Cleaner, Destroy }`; layers fold by parser, not "newest wins": lowest for `MaxWalkSpeed`/`MaxJumpPower`, highest for `MinWalkSpeed`/`IFrames`, priority for `Stun`, multiplicative for `Timescale`/damage/cooldown multipliers, OR for booleans, last for `CastingSkill`. Names include `MaxWalkSpeed`, `MinWalkSpeed`, `MaxJumpPower`, `IFrames`, `Stun`, `Armor`, `Timescale`, `Ragdoll`, `Restrain`, `NoCollision`, `NoRotate`, `NoSkillCast`, `CastingSkill`, `CooldownMultiplier`, `DamageMultiplier`, damage/heal receival multipliers, `Bleeding`, `Burning`, `GodMode`, `Restand`, `NoDeath`, `DamageHold`, `HamonCharge`. Helpers: `GetParameter`, `SetParameterValue`, `RefreshParameter`, `WatchParameter`. Prefer `const` for immutable bindings; keep skill-only tuning in `SkillData` and one-use frame literals in the sequence.
 
 ## VFX
 

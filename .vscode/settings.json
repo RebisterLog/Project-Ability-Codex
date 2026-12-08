@@ -1,0 +1,25 @@
+{
+  "lunaut.platform": "roblox",
+  "lunaut.rojo.enabled": true,
+  "lunaut.rojo.autogenerate": false,
+  "lunaut.studioPlugin.enabled": true,
+  "lunaut.rojo.projectFile": "default.project.json",
+  "lunaut.rojo.sourcemapFile": "sourcemap.json",
+  "lunaut.rojo.includeNonScripts": true,
+  "lunaut.rojo.strictDatamodelTypes": true,
+  "lunaut.definitions": [
+    {
+      "name": "@roblox",
+      "path": "C:/Users/RebisterLog/AppData/Local/Luau/globalTypes.d.luau",
+      "priority": 1000
+    }
+  ],
+  "lunaut.roblox.downloadTypes": false,
+  "lunaut.diagnostics.delay": 500,
+  "lunaut.diagnostics.includeDependents": false,
+  "lunaut.inlayHints.parameterNames": "all",
+  "lunaut.inlayHints.variableTypes": false,
+  "lunaut.inlayHints.parameterTypes": false,
+  "lunaut.inlayHints.functionReturnTypes": false,
+  "lunaut.inlayHints.typeHintMaxLength": 200
+}
