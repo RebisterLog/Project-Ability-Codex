@@ -32,11 +32,11 @@
 
 const Players = game:GetService("Players")
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
-const RunService = game:GetService("RunService")
 const ServerScriptService = game:GetService("ServerScriptService")
 
 const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Enums = require(ServerScriptService.server.Enums)
+const types = require(ServerScriptService.server.types)
 const DashMovement = require(ReplicatedStorage.shared.DashMovement)
 
 const Config = DashMovement.Config
@@ -48,7 +48,7 @@ local function stopDash(self)
 	self.Cleaner:Remove("DashMover")
 end
 
-local Skill = {
+const Skill: types.SkillData = {
 	DisplayName = "Dash",
 	Cooldown = Config.Cooldown,
 	SkillCharacters = {
@@ -101,7 +101,6 @@ function Skill:onInit()
 					const direction = DashMovement.GetDashDirection(Normal)
 					const moveDirection =
 						DashMovement.GetDirection(Humanoid.MoveDirection, RootPart.CFrame)
-					self.LastDashMoveDirection = moveDirection
 
 					const isPlayer = Players:GetPlayerFromCharacter(character.instance) ~= nil
 					if not isPlayer then
@@ -125,10 +124,7 @@ function Skill:onInit()
 						})
 					end
 
-					-- Dust burst stays in the world at the cast position: a CFrame
-					-- origin makes EmitParticle anchor the clone instead of welding
-					-- it to the character. CFrame.identity is required to trigger
-					-- PivotTo and adds no actual offset.
+					-- Dust burst stays at the cast position and faces the dash direction.
 					VFXService:StartEffect(Players:GetPlayers(), "EmitParticle", {
 						Particle = self:GetAsset("Models/DashEffect"),
 						Origin = RootPart.Position,
@@ -182,12 +178,10 @@ end
 function Skill:Activate()
 	const Sequence = self.Sequence
 	if Sequence then Sequence:Play() end
-	
+
 	const QuestService = Crane:GetService("QuestService")
 	const Player = Players:GetPlayerFromCharacter(self.Character.instance)
-	if Player then
-		QuestService:Progress(Player, "Use [Dash]", 1)
-	end
+	if Player then QuestService:Progress(Player, "Use [Dash]", 1) end
 end
 
 function Skill:Interrupt()

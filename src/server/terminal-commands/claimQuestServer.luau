@@ -9,7 +9,12 @@ return function(_context, targets: { Player }, questId: string)
 
 	for _, player in targets do
 		const claimed = QuestService:ClaimQuest(player, questId)
-		table.insert(results, `{player.Name}: {if claimed then "quest claimed" else "could not claim quest (unfinished or reward failed)"}`)
+		table.insert(
+			results,
+			`{player.Name}: {if claimed
+				then "quest claimed"
+				else "could not claim quest (unfinished, already claimed, or reward failed)"}`
+		)
 	end
 
 	return table.concat(results, "\n")

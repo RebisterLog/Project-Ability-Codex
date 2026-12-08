@@ -15,8 +15,11 @@ ConfigService.Configs = {}
 
 function ConfigService:onStart()
 	for i, module in ConfigsFolder:QueryDescendants("ModuleScript") do
-		const config = require(module)
-		self.Configs[module.Name] = table.freeze(config)
+		local config = require(module)
+		if not table.isfrozen(config) then
+			config = table.freeze(config)
+		end
+		self.Configs[module.Name] = config
 	end
 end
 

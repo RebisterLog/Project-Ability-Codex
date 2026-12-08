@@ -2,6 +2,7 @@ const Players = game:GetService("Players")
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const RunService = game:GetService("RunService")
 const StarterPlayer = game:GetService("StarterPlayer")
+const UserInputService = game:GetService("UserInputService")
 
 const LocalPlayer = Players.LocalPlayer
 
@@ -27,6 +28,7 @@ const ChargesComponent = require(script.Parent.components.ChargesComponent)
 const HamonComponent = require(script.Parent.components.HamonComponent)
 const Helix = require(script.Parent.utils.Helix)
 const InventoryComponent = require(script.Parent.components.InventoryComponent)
+const QuestsComponent = require(script.Parent.components.QuestsComponent)
 const PlayerHUDComponent = require(script.Parent.components.PlayerHUDComponent)
 const PreloadingComponent = require(script.Parent.components.PreloadingComponent)
 const Settings = require(script.Parent.components.Settings)
@@ -55,6 +57,22 @@ return function(
 	}
 
 	const router = Router.new(scope)
+
+	const toggleQuestPage = function()
+		if router.CurrentPage and router.CurrentPage.Props.Name == "Quests" then
+			router:SwitchPage("PlayerHUD", nil)
+		else
+			router:SwitchPage("Quests", nil)
+		end
+	end
+
+	table.insert(
+		scope,
+		UserInputService.InputBegan:Connect(function(input, gameProcessed)
+			if gameProcessed or input.KeyCode ~= Enum.KeyCode.P then return end
+			toggleQuestPage()
+		end)
+	)
 
 	router:ProvidePages({
 		{
@@ -96,8 +114,6 @@ return function(
 
 				return {
 					PlayerHUDComponent(pageScope, proxies, router),
-					--HamonComponent(pageScope, playerProxy, gameProxy),
-					AmmoComponent(pageScope, playerProxy, gameProxy),
 					SkillBarComponent(pageScope, playerProxy, gameProxy),
 				}
 			end,
@@ -105,6 +121,10 @@ return function(
 		{
 			Name = "Inventory",
 			Page = InventoryComponent(scope, proxies, router),
+		},
+		{
+			Name = "Quests",
+			Page = QuestsComponent(scope, proxies),
 		},
 	})
 

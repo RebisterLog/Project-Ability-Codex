@@ -161,6 +161,19 @@ const Specs = {
 			["SilverPierce"] = Enum.KeyCode.Z,
 		},
 	},
+
+	["Ghost"] = {
+		DisplayName = "Ghost",
+		IsPublic = true,
+		Rarity = "Common",
+
+		Binds = {
+			["GhostPunch"] = Enum.UserInputType.MouseButton1,
+			["Run"] = Enum.KeyCode.LeftControl,
+			["Barrage"] = Enum.KeyCode.E,
+			["Smoke"] = Enum.KeyCode.R,
+		},
+	},
 }
 
 return Specs

@@ -11,6 +11,7 @@ export type QuestState = {
 	Temporary: boolean?, -- removed before player data is saved
 	StartedAt: number?,
 	CompletedAt: number?, -- set after every SubQuest completes
+	ClaimedAt: number?, -- set after rewards are granted; blocks a second claim
 	SubQuests: { [string]: QuestSubQuestState },
 	RewardsGranted: { [string]: number },
 }
@@ -31,11 +32,17 @@ export type SpecData = {
 	FirstOwnerId: number,
 }
 
+export type InventoryEntry = {
+	ItemId: string,
+	Count: number?, -- Absent for individual items; stacks always have a count.
+}
+
 export type PlayerSaveData = {
 	Money: number,
 	Experience: number,
 	Level: number,
-	Inventory: { string },
+	InventoryLimit: number, -- Maximum total item count, including every copy in stacks.
+	Inventory: { [string]: InventoryEntry }, -- unique entry ID -> item or stack
 	Quests: QuestsData,
 
 	SpecBinds: { [string]: { [string]: string } },
@@ -51,6 +58,7 @@ return {
 	Experience = 0,
 	Level = 0,
 	Money = 0,
+	InventoryLimit = 100,
 	Inventory = {},
 	Quests = {},
 

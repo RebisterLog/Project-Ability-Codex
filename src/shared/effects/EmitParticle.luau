@@ -1,6 +1,5 @@
 const Debris = game:GetService("Debris")
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
-const TweenService = game:GetService("TweenService")
 const ForgeVFX = require(ReplicatedStorage.shared.packages.ForgeVFX)
 const FXUtil = require(ReplicatedStorage.shared.utility.FXUtil)
 
@@ -9,9 +8,14 @@ type EmitData = {
 	-- Templates are not guaranteed to be BaseParts: hit feedback uses an
 	-- Attachment (BaseHitVFX) and Leg Barrage uses a Folder of VFX parts.
 	Particle: Instance?,
-	Origin: CFrame | Instance,
+	Origin: CFrame | Vector3 | Instance?,
+	LookAt: Vector3?,
 	Offset: CFrame?,
 	UseForge: boolean?,
+}
+
+type EmitStopData = {
+	UUID: number?,
 }
 
 const Particles = {}
@@ -19,7 +23,7 @@ const Particles = {}
 @native
 local function prepareParticle(object: Instance)
 	if object:IsA("BasePart") then
-		object.Anchored = false
+		object.Anchored = true
 		object.CanCollide = false
 		object.CanQuery = false
 		object.CastShadow = false
@@ -30,11 +34,37 @@ local function prepareParticle(object: Instance)
 	end
 end
 
-const function anchorCFrame(origin: CFrame | Instance, offset: CFrame): CFrame
-	if typeof(origin) == "CFrame" then return origin * offset end
-	if origin:IsA("BasePart") then return origin.CFrame * offset end
-	if origin:IsA("Attachment") then return origin.WorldCFrame * offset end
-	return offset
+-- Folder and Attachment templates need a container to move and to be cleaned up.
+local function placeParticle(particle: Instance, origin: CFrame): Instance?
+	if particle:IsA("BasePart") then
+		particle.CFrame = origin
+		return particle
+	elseif particle:IsA("Model") then
+		particle:PivotTo(origin)
+		return particle
+	elseif particle:IsA("Folder") then
+		const model = Instance.new("Model")
+		for _, child in particle:GetChildren() do
+			child.Parent = model
+		end
+		particle:Destroy()
+		model:PivotTo(origin)
+		return model
+	elseif particle:IsA("Attachment") then
+		const anchor = Instance.new("Part")
+		anchor.Anchored = true
+		anchor.CanCollide = false
+		anchor.CanQuery = false
+		anchor.CanTouch = false
+		anchor.CastShadow = false
+		anchor.Transparency = 1
+		anchor.CFrame = origin
+		particle.Parent = anchor
+		return anchor
+	end
+
+	particle:Destroy()
+	return nil
 end
 
 return {
@@ -44,6 +74,14 @@ return {
 
 		const Particle = template:Clone()
 		local Origin = FXUtil.TranslateToCFrame(Data.Origin)
+		if not Origin then
+			Particle:Destroy()
+			return
+		end
+		const LookAt = Data.LookAt
+		if LookAt and LookAt ~= Origin.Position then
+			Origin = CFrame.lookAt(Origin.Position, LookAt)
+		end
 		const Offset = FXUtil.TranslateToCFrame(Data.Offset)
 		const UseForge = Data.UseForge
 
@@ -52,25 +90,21 @@ return {
 			prepareParticle(object)
 		end
 
-		const originInstance = if typeof(Origin) == "Instance" then Origin else nil
-		const originPart = if originInstance and originInstance:IsA("BasePart")
-			then originInstance
-			else nil
-
-		local container: Instance = Particle
-
-		if Offset and typeof(Offset) == "CFrame" then
+		if Offset then
 			Origin *= Offset
 		end
 
-		if Data.AttachTo then
-			FXUtil.AttachTo(Particle, Data.AttachTo)
-		else
-			FXUtil.MoveTo(Particle, Origin)
-		end
+		const container = placeParticle(Particle, Origin)
+		if not container then return end
 
 		container.Parent = workspace.Effects
-		if Data.UUID then Particles[Data.UUID] = container end
+		if Data.UUID then
+			const uuid = Data.UUID
+			Particles[uuid] = container
+			container.Destroying:Connect(function()
+				if Particles[uuid] == container then Particles[uuid] = nil end
+			end)
+		end
 
 		if UseForge then
 			ForgeVFX.emit(container).Finished:andThen(function()
@@ -80,7 +114,7 @@ return {
 		end
 
 		local MaxLifetime = 0
-		for _, emitter in Particle:QueryDescendants("ParticleEmitter") do
+		for _, emitter in container:QueryDescendants("ParticleEmitter") do
 			const emitCount = emitter:GetAttribute("EmitCount") or 0
 			const emitDelay = emitter:GetAttribute("EmitDelay") or 0
 			const emitEnable = emitter:GetAttribute("EmitEnable") or false
@@ -97,7 +131,7 @@ return {
 		end
 
 		task.delay(MaxLifetime, function()
-			for _, emitter in Particle:QueryDescendants("ParticleEmitter") do
+			for _, emitter in container:QueryDescendants("ParticleEmitter") do
 				emitter.Enabled = false
 			end
 		end)

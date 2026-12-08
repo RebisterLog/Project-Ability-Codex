@@ -9,7 +9,10 @@ return function(_context, targets: { Player }, questId: string, temporary: boole
 
 	for _, player in targets do
 		const given = QuestService:GiveQuest(player, questId, temporary)
-		table.insert(results, `{player.Name}: {if given then "quest given" else "could not give quest"}`)
+		table.insert(
+			results,
+			`{player.Name}: {if given then "quest given" else "could not give quest"}`
+		)
 	end
 
 	return table.concat(results, "\n")

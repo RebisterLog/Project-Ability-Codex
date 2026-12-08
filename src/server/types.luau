@@ -503,25 +503,26 @@ export type Projectile = ProjectileProperities & ProjectileMethods
 
 -- QUEST
 
-type QuestProperities = {
-	Name: string,
-	Data: { any },
-	Player: PlayerComponent,
-	Cleaner: typeof(Crane.Buttler.new()),
+export type QuestSubQuestConfig = {
+	Objectives: { [string]: number }, -- objective ID -> progress required
 }
 
-type QuestMethods = {
-	Init: (self: Quest, player: PlayerComponent) -> (),
-	Start: (self: Quest) -> (),
-	Complete: (self: Quest) -> (),
-
-	AddProgress: (self: Quest, amount: any) -> (),
-	RemoveProgress: (self: Quest, amount: any) -> ()?,
-
-	CheckComplete: (self: Quest) -> boolean,
+-- One module from src/shared/configs/Quests.
+export type QuestConfig = {
+	DisplayName: string,
+	Temporary: boolean?,
+	Repeatable: boolean?,
+	SubQuests: { [string]: QuestSubQuestConfig },
+	Rewards: { [string]: any }?, -- reward type -> value passed to its handler
 }
 
-export type Quest = QuestProperities & QuestMethods
+-- Returning false or erroring leaves the reward ungranted for the next claim.
+export type QuestRewardHandler = (
+	player: Player,
+	rewardValue: any,
+	questId: string,
+	playerComponent: PlayerComponent
+) -> boolean?
 
 -- STAND
 

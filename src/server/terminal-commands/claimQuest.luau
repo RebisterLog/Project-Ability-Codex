@@ -1,7 +1,7 @@
 return {
 	Name = "claimQuest",
 	Aliases = { "cq" },
-	Description = "Claims the rewards and removes a completed parent quest",
+	Description = "Claims the rewards of a completed parent quest",
 	Group = "Admin",
 
 	Args = {

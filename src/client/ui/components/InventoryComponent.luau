@@ -10,6 +10,8 @@ const Crane = require(ReplicatedStorage.shared.packages.Crane)
 const Specs = require(ReplicatedStorage.shared.configs.Specs)
 const Skins = require(ReplicatedStorage.shared.configs.Skins)
 const Rarity = require(ReplicatedStorage.shared.configs.Rarity)
+const ItemData = require(ReplicatedStorage.shared.configs.ItemData)
+const TabView = require(script.Parent.Parent.views.Inventory.TabView)
 
 const Router = require(script.Parent.Parent.utils.Router)
 const Content = require(script.Parent.Parent.views.Inventory.Content)
@@ -34,6 +36,28 @@ return function(scope: Fusion.Scope, props: DefaultProps, router: Router.Router)
 	const playerProxy = props.PlayerProxy
 
 	const activeTab = invScope:Value("Ability")
+	const inventory = invScope:Value(table.clone(playerProxy().Inventory))
+	table.insert(invScope, playerProxy:Subscribe("AnyChange", { "Inventory" }, function()
+		inventory:set(table.clone(playerProxy().Inventory))
+	end))
+	const itemCards = invScope:Computed(function(use)
+		const cards = {}
+		for entryId, entry in use(inventory) do
+			const itemId = entry.ItemId
+			const count = entry.Count or 1
+			const info = ItemData[itemId]
+			if type(count) ~= "number" or count <= 0 then continue end
+			cards[entryId] = {
+				Name = `{if info then info.DisplayName else itemId}{if info and info.Stackable == true then ` x{count}` else ""}`,
+				SpecName = itemId,
+				Icon = if info then info.Icon else "",
+				Description = if info then info.Description else "Unknown material",
+				RarityColor = rarityColor(if info then info.Rarity else "Common"),
+				Equipped = false,
+			}
+		end
+		return cards
+	end)
 	const selected = invScope:Value("")
 
 	const ownedSpecs = invScope:Value(table.clone(playerProxy().Specs))
@@ -201,6 +225,11 @@ return function(scope: Fusion.Scope, props: DefaultProps, router: Router.Router)
 	)
 
 	const pages = {
+		Items = TabView(invScope, {
+			Cards = itemCards, SelectedKey = selected, OnSelect = select,
+			ReadOnly = true, EquipLabel = "", ShowUnequip = false,
+			OnEquip = function() end, OnUnequip = function() end, OnDelete = function() end,
+		}),
 		Ability = AbilityView(invScope, {
 			Cards = abilityCards,
 			SelectedKey = selected,
@@ -232,6 +261,7 @@ return function(scope: Fusion.Scope, props: DefaultProps, router: Router.Router)
 			Ability = { Label = "Ability", Order = 1 },
 			SubAbility = { Label = "Sub-Ability", Order = 2 },
 			Skins = { Label = "Skins", Order = 3 },
+			Items = { Label = "Items", Order = 4 },
 		},
 		Pages = pages,
 		OnTabClick = function(id: string)

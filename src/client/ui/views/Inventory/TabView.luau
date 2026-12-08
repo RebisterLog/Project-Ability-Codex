@@ -23,6 +23,7 @@ const TabView = function(
 	props: {
 		Cards: UsedAs<{ [string]: Card }>,
 		SelectedKey: UsedAs<string>,
+		ReadOnly: boolean?,
 		EquipLabel: string,
 		ShowUnequip: boolean,
 		OnSelect: (key: string) -> (),
@@ -424,6 +425,7 @@ const TabView = function(
 
 			scope:New("Frame")({
 				Name = "Actions",
+				Visible = not props.ReadOnly,
 				BackgroundTransparency = 1,
 				Position = UDim2.fromScale(0.607, 0.773),
 				Size = UDim2.fromScale(0.131, 0.182),
