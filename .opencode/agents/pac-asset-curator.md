@@ -62,10 +62,10 @@ permissions:
     effect: deny
   - action: Roblox_Studio_open_cloud_invoke
     resource: "*"
-    effect: deny
+    effect: allow
   - action: external_directory
     resource: "*"
-    effect: deny
+    effect: allow
 ---
 
 You are the PAC Combat Asset Curator. Report only to the orchestrator, in concise English. Never address the user.
