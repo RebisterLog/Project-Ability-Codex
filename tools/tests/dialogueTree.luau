@@ -69,6 +69,53 @@ test("testFindNextChoice", function()
 	assert(Tree.FindNextChoice(root, { 4, 1, 2 }) == nil, "branch has no later choice")
 end)
 
+test("testFindNextChoiceStaysInCurrentBranch", function()
+	const branching = {
+		Class = "Branching",
+		Replies = {
+			{ Text = "start" },
+			{
+				Text = "ask",
+				Answers = {
+					{
+						Text = "yes",
+						Replies = {
+							{ Text = "child", Answers = { { Text = "deep" } } },
+						},
+					},
+				},
+			},
+			{ Text = "plain" },
+			{
+				Text = "later",
+				Answers = {
+					{
+						Text = "go",
+						Replies = {
+							{ Text = "first" },
+							{ Text = "second", Answers = { { Text = "pick" } } },
+						},
+					},
+				},
+			},
+		},
+	}
+	const path = { 2 }
+
+	assertPath(Tree.FindNextChoice(branching, { 1 }), { 2 })
+	assertPath(Tree.FindNextChoice(branching, path), { 4 })
+	assert(
+		Tree.FindNextChoice(branching, { 2, 1, 1 }) == nil,
+		"nested choice must not leak to parent branch"
+	)
+	assert(
+		Tree.FindNextChoice(branching, { 4 }) == nil,
+		"nested choice must not be found from parent"
+	)
+	assertPath(Tree.FindNextChoice(branching, { 4, 1, 1 }), { 4, 1, 2 })
+	assert(#path == 1 and path[1] == 2, "FindNextChoice must not mutate its input path")
+end)
+
 test("testInvalidPathReturnsNil", function()
 	const root = DialogueConfigs.RFDArtifact
 

@@ -97,39 +97,29 @@ function Tree.Continue(config: Config, path: { number }): { number }?
 	return nextPath
 end
 
-local function collectChoices(replies: { Reply }, prefix: { number }, choices: { { number } })
-	for index, reply in replies do
-		const path = withSuffix(prefix, index)
-		const answers = reply.Answers
-
-		if answers ~= nil and #answers > 0 then table.insert(choices, path) end
-		if reply.Replies ~= nil then collectChoices(reply.Replies, path, choices) end
-
-		if answers ~= nil then
-			for answerIndex, answer in answers do
-				if answer.Replies ~= nil then
-					collectChoices(answer.Replies, withSuffix(path, answerIndex), choices)
-				end
-			end
-		end
-	end
-end
-
-local function isAfter(candidate: { number }, path: { number }): boolean
-	for index = 1, math.min(#candidate, #path) do
-		if candidate[index] ~= path[index] then return candidate[index] > path[index] end
-	end
-
-	return #candidate > #path
-end
-
 function Tree.FindNextChoice(config: Config, path: { number }): { number }?
-	const choices: { { number } } = {}
+	const last = #path
 
-	collectChoices(config.Replies, {}, choices)
+	if last == 0 or last % 2 == 0 then return nil end
 
-	for _, candidate in choices do
-		if isAfter(candidate, path) then return candidate end
+	const replies = walk(config, path, last - 1)
+
+	if replies == nil then return nil end
+
+	for index = path[last] + 1, #replies do
+		const answers = replies[index].Answers
+
+		if answers ~= nil and #answers > 0 then
+			const choice = table.create(last)
+
+			for position = 1, last - 1 do
+				choice[position] = path[position]
+			end
+
+			choice[last] = index
+
+			return choice
+		end
 	end
 
 	return nil
