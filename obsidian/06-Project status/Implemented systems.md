@@ -14,6 +14,7 @@ Snapshot of what exists in the codebase. Verify against source before relying on
 | Bot AI | Implemented with action slot, roles and posture | [[Bot combat AI]] |
 | Quests | Data-driven quests with objectives, rewards and admin commands; two seed quests | `src/server/services/QuestService/` |
 | UI | Fusion-based components/views with stories and Router | `src/client/ui/` |
+| Dialogues | Persistent Fusion overlay, shared reply trees and stateless server answer guards | [[Add a dialogue]] |
 | Terminal commands | Implemented | `src/server/terminal-commands/` |
 | Studio Bridge | Implemented, Studio-only | [[Bridge (Studio only)]] |
 | Lore | Not written; templates and name seeds only | [[Lore home]] |

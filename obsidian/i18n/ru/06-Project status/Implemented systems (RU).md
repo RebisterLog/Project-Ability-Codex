@@ -14,6 +14,7 @@
 | AI ботов | Реализован: слот действия, роли, поза | [[Bot combat AI (RU)]] |
 | Квесты | Квесты на данных: цели, награды, админ-команды; две заготовки | `src/server/services/QuestService/` |
 | UI | Компоненты/views на Fusion, stories и Router | `src/client/ui/` |
+| Диалоги | Постоянный оверлей Fusion, общие деревья реплик и серверные проверки ответов без состояния пути | [[Add a dialogue (RU)]] |
 | Терминальные команды | Реализованы | `src/server/terminal-commands/` |
 | Bridge | Реализован, только Studio | [[Bridge (Studio only) (RU)]] |
 | Лор | Не написан; только шаблоны и заготовки имён | [[Lore home (RU)]] |
