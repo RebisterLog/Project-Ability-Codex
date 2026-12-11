@@ -2,7 +2,9 @@ return {
 	Class = "RFDArtifact",
 
 	Replies = {
-		{ Text = "You found an artifact humming with an unfamiliar voice." },
+		{
+			Text = `You found <pause=0.5/> an <speed=2>artifact</speed> <br/> humming <b>with</b> an unfamiliar <font color="#FFCC66">text</font>`,
+		},
 		{ Text = "The voice offers a trial in exchange for its power." },
 		{ Text = "It asks whether you are willing to accept the risk." },
 		{
