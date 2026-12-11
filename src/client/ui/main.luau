@@ -25,6 +25,7 @@ type UsedAs<T> = Fusion.UsedAs<T>
 const Button = require(script.Parent.utils.Button)
 const AmmoComponent = require(script.Parent.components.AmmoComponent)
 const ChargesComponent = require(script.Parent.components.ChargesComponent)
+const DialogueComponent = require(script.Parent.components.DialogueComponent)
 const HamonComponent = require(script.Parent.components.HamonComponent)
 const Helix = require(script.Parent.utils.Helix)
 const InventoryComponent = require(script.Parent.components.InventoryComponent)
@@ -139,6 +140,7 @@ return function(
 		[Children] = {
 			RootRouter = router:Render("PlayerHUD"),
 			PreloadingComponent = PreloadingComponent(scope, proxies, router),
+			DialogueComponent = DialogueComponent(scope),
 		},
 	})
 end
