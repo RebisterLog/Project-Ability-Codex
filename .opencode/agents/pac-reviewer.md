@@ -1,7 +1,7 @@
 ---
 description: Reviews PAC changes for correctness, contract compliance, and regressions
 mode: subagent
-model: opencode-go/hy4-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

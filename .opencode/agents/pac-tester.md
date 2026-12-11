@@ -1,7 +1,7 @@
 ---
 description: Verifies PAC combat skills with project checks and Roblox Studio runtime tests
 mode: subagent
-model: opencode-go/qwen3.8-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

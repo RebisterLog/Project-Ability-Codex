@@ -1,7 +1,7 @@
 ---
 description: Coordinates PAC combat skill and spec implementation from a user brief
 mode: primary
-model: opencode-go/gpt-6-luna
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

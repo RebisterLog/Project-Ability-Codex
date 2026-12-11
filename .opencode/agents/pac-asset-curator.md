@@ -1,7 +1,7 @@
 ---
 description: Inventories, creates, clones, and organizes PAC combat assets and skin configs
 mode: subagent
-model: opencode-go/hy4-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

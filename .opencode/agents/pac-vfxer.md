@@ -1,7 +1,7 @@
 ---
 description: Authors PAC combat skill VFX using existing effects, assets, and ForgeVFX conventions
 mode: subagent
-model: opencode-go/hy4-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

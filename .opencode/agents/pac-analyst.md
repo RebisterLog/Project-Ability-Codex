@@ -1,7 +1,7 @@
 ---
 description: Reads PAC combat requirements, contracts, examples, and integration points
 mode: subagent
-model: opencode-go/hy4-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

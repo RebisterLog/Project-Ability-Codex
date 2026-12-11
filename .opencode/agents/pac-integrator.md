@@ -1,7 +1,7 @@
 ---
 description: Integrates assigned PAC skills into specs, configs, and registration files
 mode: subagent
-model: opencode-go/hy4-flash
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

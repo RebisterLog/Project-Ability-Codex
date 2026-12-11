@@ -1,7 +1,7 @@
 ---
 description: Applies minimal fixes for verified PAC implementation findings
 mode: subagent
-model: opencode-go/claude-haiku-5-5
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"

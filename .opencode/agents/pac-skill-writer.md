@@ -1,7 +1,7 @@
 ---
 description: Implements assigned PAC combat skill modules in explicitly owned files
 mode: subagent
-model: opencode-go/claude-haiku-5-5
+model: openai/gpt-6.1-sol 
 permissions:
   - action: "*"
     resource: "*"
