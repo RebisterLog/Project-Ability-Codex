@@ -93,7 +93,7 @@ Each `Answers[handlerName]` entry may define `Condition(player, params, context)
 
 The sample Accept validates `QuestId`, checks the authoritative Proxy for absence, then calls `QuestService:GiveQuest(player, questId)`; see [[Add a quest]]. Every handler must own its eligibility, costs and idempotency: an active client can submit any valid path/index repeatedly or out of order. The stateless server cannot enforce reading order. `AnswerInProgress` blocks overlapping selection for that player, but does not make a reward handler repeat-safe.
 
-`src/server/player-modules/DialogueModule.luau` stores only `ActiveDialogueId`, `Source` and `AnswerInProgress`. Start replaces the previous session; matching Close/player cleanup clears it. It stores no navigation path. The project's startup contract starts client gameplay after server readiness and receipt of the player's Proxy; dialogue requests rely on that contract, without a separate pre-Proxy flow.
+`src/server/player-modules/DialogueModule.luau` stores `ActiveDialogueId`, `Source`, `AnswerInProgress`, the latest `SessionToken` and `SessionCancelled`. A newer Start claims its token before class resolution and checks it again before activation; stale/duplicate/cancelled Starts are denied. Player cleanup cancels pending resolution and clears active state. It stores no navigation path. The project's startup contract starts client gameplay after server readiness and receipt of the player's Proxy; dialogue requests rely on that contract, without a separate pre-Proxy flow.
 
 ## Network and persistent UI
 
@@ -101,19 +101,20 @@ The existing Crane declarations in `src/shared/packages/Crane/Packets.luau` prov
 
 The client `DialogueService` owns `Open`, `Continue`, `Skip`, `SelectAnswer(originalIndex)`, `Close`, `GetState` and `Changed`. Pending queries set Busy; session token, dialogue ID and path checks discard late results after Close or navigation. Queries have no dialogue-level timeout. Close hides the overlay while retaining drawable fields for its exit fade.
 
-Known integration defect: immediately reopening the same ID can process the new Start query before the previous buffered Close packet. That Close clears the new server session, leaving the visible choice with no allowed answers. Client stale-response checks do not prevent this cross-transport ordering race.
+Start sends `{ DialogueId, Source, Session }`; Close sends `{ Session }`, independent of requested/resolved IDs. `Session` reuses the client's increasing token as a float64-encoded positive integer through `9007199254740991`; invalid values are rejected before changing server state. A Close older than the latest token is ignored; a current/newer Close cancels that token even before Start arrives or while class resolution yields. Thus an old Close cannot clear a fresh same-ID session, and redirecting Start does not lose cancellation. State is bounded to two scalars per player. Tokens persist through respawns; a reconnect creates a new client singleton and player module starting from zero. This narrowly amends the original Start/Close schemas and three-field state after both lifecycle defects were reproduced; answer query schemas stay unchanged.
 
 `src/client/ui/main.luau` already mounts `DialogueComponent` once inside the persistent `Root` ScreenGui (`ResetOnSpawn = false`). The component copies service snapshots to a Fusion Value; it adds no Router page or dialogue Proxy schema. `DialogueView/{init,Text,Portrait}.luau` handles transitions, indexed answer/grapheme rendering, Heartbeat reveal cleanup and a static model clone in a WorldModel. Portrait replacement/close destroys the old clone. Preview `src/client/ui/stories/Dialogue.story.luau` in UI Labs for Unicode, styles, branches and controls.
 
 ## Verification
 
-Run the four focused scripts and parse every dialogue-touched Luau file with `luau-compile --only-parse`; then build with `rojo build -o PAC.rbxlx`. Use `lune run tools/context.luau`, `lune run tools/impact.luau src/shared/dialogue/Tree.luau` and a line-ending-aware format check (`lune run tools/format.luau --src`). Apply fixes only to owned files when the shared working tree has unrelated changes; see [[Formatting and inspection]].
+Run the five focused scripts and parse every dialogue-touched Luau file with `luau-compile --only-parse`; then build with `rojo build -o PAC.rbxlx`. Use `lune run tools/context.luau`, `lune run tools/impact.luau src/shared/dialogue/Tree.luau` and a line-ending-aware format check (`lune run tools/format.luau --src`). Apply fixes only to owned files when the shared working tree has unrelated changes; see [[Formatting and inspection]].
 
 ```sh
 lune run tools/tests/dialogueTree.luau
 lune run tools/tests/dialogueMarkup.luau
 lune run tools/tests/dialogueSource.luau
 lune run tools/tests/dialogueClient.luau
+lune run tools/tests/dialogueSessions.luau
 ```
 
 In Studio, verify actual persistent UI/network navigation, invalid path/index denial, repeated/out-of-order handler calls, filtered `{2}` selecting answer 2, a late response after Close, branch AnimationId restart, native complex Unicode graphemes/wrapping and portrait/prompt cleanup. Restore handlers and quest data after fixtures, remove injections and return to Edit without saving or publishing. A successful build/parse is not a full Roblox typecheck.

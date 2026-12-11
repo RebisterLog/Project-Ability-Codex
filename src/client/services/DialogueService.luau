@@ -126,7 +126,11 @@ function DialogueService:Open(
 	const session = self.SessionToken
 	const path = table.clone(self.State.Path)
 	changed(self)
-	const response = self.StartQuery.invoke({ DialogueId = requestedDialogueId, Source = source })
+	const response = self.StartQuery.invoke({
+		DialogueId = requestedDialogueId,
+		Source = source,
+		Session = session,
+	})
 	if not matchesRequest(self, session, requestedDialogueId, path) then return end
 	if not response.CanStart then
 		self:Close()
@@ -191,12 +195,12 @@ end
 
 function DialogueService:Close()
 	const state = self.State
-	const dialogueId = if state.IsShown or state.Busy then state.DialogueId else nil
+	const session = if state.IsShown or state.Busy then self.SessionToken else nil
 	self.SessionToken += 1
 	state.IsShown = false
 	state.Busy = false
 	changed(self)
-	if dialogueId ~= nil then self.ClosePacket.send({ DialogueId = dialogueId }) end
+	if session ~= nil then self.ClosePacket.send({ Session = session }) end
 end
 
 return DialogueService

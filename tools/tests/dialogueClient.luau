@@ -203,7 +203,7 @@ test("continue uses branch siblings and closes the leaf", function()
 	assert(service:GetState().AnimationId > before, "text change did not restart animation")
 	call(service, "Continue")
 	assert(not service:GetState().IsShown, "leaf did not close")
-	assert(closed[#closed].DialogueId == "RFDArtifact", "close packet used the wrong id")
+	assert(closed[#closed].Session == 1, "close packet used the wrong open identity")
 end)
 
 test("skip with no next choice closes the current branch", function()

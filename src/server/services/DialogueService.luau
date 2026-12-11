@@ -13,10 +13,10 @@ const DialogueModule = require(ServerScriptService.server["player-modules"].Dial
 const MAX_DISTANCE = 16
 const DIALOGUE_TAG = "Dialogue"
 
-type StartRequest = { DialogueId: string, Source: Instance? }
+type StartRequest = { DialogueId: string, Source: Instance?, Session: number }
 type AnswersRequest = { DialogueId: string, Path: { number } }
 type SelectRequest = { DialogueId: string, Path: { number }, AnswerIndex: number }
-type CloseRequest = { DialogueId: string }
+type CloseRequest = { Session: number }
 
 const DialogueService = Crane:CreateService({
 	Name = "DialogueService",
@@ -27,6 +27,13 @@ local function sourcePosition(source: Instance): Vector3?
 	if source:IsA("Model") then return source:GetPivot().Position end
 	if source:IsA("Attachment") then return source.WorldPosition end
 	return nil
+end
+
+local function isValidSession(session: number): boolean
+	return type(session) == "number"
+		and session >= 1
+		and session <= 9007199254740991
+		and session % 1 == 0
 end
 
 function DialogueService:onInit()
@@ -113,6 +120,7 @@ function DialogueService:HandleStart(
 	player: Player
 ): { CanStart: boolean, DialogueId: string }
 	const denied = { CanStart = false, DialogueId = "" }
+	if not isValidSession(request.Session) then return denied end
 	const requestedId = request.DialogueId
 	if type(requestedId) ~= "string" or requestedId == "" then return denied end
 	if self.Configs[requestedId] == nil or self.Blocked[requestedId] then return denied end
@@ -120,6 +128,8 @@ function DialogueService:HandleStart(
 	const playerComponent = self.PlayersService:GetPlayer(player)
 	if not playerComponent or not playerComponent.Proxy then return denied end
 	if not self:IsValidSource(request.Source, player, requestedId) then return denied end
+	const module = playerComponent:GetModule("DialogueModule") :: typeof(DialogueModule)
+	if not module:Begin(request.Session) then return denied end
 
 	const started, resolvedId =
 		self:GetClass(requestedId)
@@ -128,8 +138,9 @@ function DialogueService:HandleStart(
 		return denied
 	end
 
-	const module = playerComponent:GetModule("DialogueModule") :: typeof(DialogueModule)
-	module:Start(resolvedId, request.Source :: Instance)
+	if not module:Start(request.Session, resolvedId, request.Source :: Instance) then
+		return denied
+	end
 	return { CanStart = true, DialogueId = resolvedId }
 end
 
@@ -163,11 +174,12 @@ function DialogueService:HandleSelect(request: SelectRequest, player: Player): {
 end
 
 function DialogueService:HandleClose(request: CloseRequest, player: Player)
+	if not isValidSession(request.Session) then return end
 	const playerComponent = self.PlayersService:GetPlayer(player)
 	if not playerComponent then return end
 
 	const module = playerComponent:GetModule("DialogueModule") :: typeof(DialogueModule)
-	module:Close(request.DialogueId)
+	module:Close(request.Session)
 end
 
 return DialogueService

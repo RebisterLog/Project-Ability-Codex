@@ -11,8 +11,11 @@ type State = types.PlayerModule & {
 	ActiveDialogueId: string?,
 	Source: Instance?,
 	AnswerInProgress: boolean,
+	SessionToken: number,
+	SessionCancelled: boolean,
 	Clear: (self: State) -> (),
-	Start: (self: State, requestedDialogueId: string, source: Instance) -> (boolean, string),
+	Begin: (self: State, session: number) -> boolean,
+	Start: (self: State, session: number, dialogueId: string, source: Instance) -> boolean,
 	GetAnswers: (self: State, dialogueId: string, path: { number }) -> { number },
 	SelectAnswer: (
 		self: State,
@@ -20,12 +23,13 @@ type State = types.PlayerModule & {
 		path: { number },
 		answerIndex: number
 	) -> boolean,
-	Close: (self: State, dialogueId: string) -> (),
+	Close: (self: State, session: number) -> (),
 }
 
 const DialogueModule = {} :: State
 
 function DialogueModule:onInit()
+	self.SessionToken = 0
 	self:Clear()
 end
 
@@ -36,16 +40,25 @@ function DialogueModule:onStart()
 end
 
 function DialogueModule:Clear()
+	self.SessionCancelled = true
 	self.ActiveDialogueId = nil
 	self.Source = nil
 	self.AnswerInProgress = false
 end
 
-function DialogueModule:Start(requestedDialogueId: string, source: Instance): (boolean, string)
+function DialogueModule:Begin(session: number): boolean
+	if session <= self.SessionToken then return false end
 	self:Clear()
-	self.ActiveDialogueId = requestedDialogueId
+	self.SessionToken = session
+	self.SessionCancelled = false
+	return true
+end
+
+function DialogueModule:Start(session: number, dialogueId: string, source: Instance): boolean
+	if session ~= self.SessionToken or self.SessionCancelled then return false end
+	self.ActiveDialogueId = dialogueId
 	self.Source = source
-	return true, requestedDialogueId
+	return true
 end
 
 function DialogueModule:GetAnswers(dialogueId: string, path: { number }): { number }
@@ -102,8 +115,9 @@ function DialogueModule:SelectAnswer(
 	return success
 end
 
-function DialogueModule:Close(dialogueId: string)
-	if dialogueId ~= self.ActiveDialogueId then return end
+function DialogueModule:Close(session: number)
+	if session < self.SessionToken then return end
+	self.SessionToken = session
 	self:Clear()
 end
 

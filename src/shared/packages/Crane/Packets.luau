@@ -114,7 +114,7 @@ return ByteNet.defineNamespace("CranePackets", function()
 
 			CloseDialogue = ByteNet.definePacket({
 				value = ByteNet.struct({
-					DialogueId = ByteNet.string,
+					Session = ByteNet.float64,
 				}),
 			}),
 		},
@@ -124,6 +124,7 @@ return ByteNet.defineNamespace("CranePackets", function()
 				request = ByteNet.struct({
 					DialogueId = ByteNet.string,
 					Source = ByteNet.inst,
+					Session = ByteNet.float64,
 				}),
 				response = ByteNet.struct({
 					CanStart = ByteNet.bool,
