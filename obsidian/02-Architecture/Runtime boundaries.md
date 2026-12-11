@@ -15,6 +15,8 @@ PAC is **server-authoritative**. The client requests actions and renders results
 3. The skill runs on the server; hits are resolved by `CombatService`. See [[Combat pipeline]].
 4. Results are replicated through Proxy state and VFX packets. See [[Data schemas and Proxy]], [[VFX replication]].
 
+`DialogueService` accepts a dialogue source only when it is a descendant of `Workspace`, has the `Dialogue` tag and matching attribute, and is within 16 studs of the player's `HumanoidRootPart`. A nearby tagged source in `ReplicatedStorage` is rejected.
+
 ## Special case: Bridge
 
 The runtime control surface exists only during Studio playtest: both Bridge services check `RunService:IsStudio()` before creating instances. It is never reachable in a published game. See [[Bridge (Studio only)]].

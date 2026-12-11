@@ -111,8 +111,46 @@ return ByteNet.defineNamespace("CranePackets", function()
 					Id = ByteNet.string,
 				}),
 			}),
+
+			CloseDialogue = ByteNet.definePacket({
+				value = ByteNet.struct({
+					DialogueId = ByteNet.string,
+				}),
+			}),
 		},
 
-		queries = {},
+		queries = {
+			StartDialogue = ByteNet.defineQuery({
+				request = ByteNet.struct({
+					DialogueId = ByteNet.string,
+					Source = ByteNet.inst,
+				}),
+				response = ByteNet.struct({
+					CanStart = ByteNet.bool,
+					DialogueId = ByteNet.string,
+				}),
+			}),
+
+			GetDialogueAnswers = ByteNet.defineQuery({
+				request = ByteNet.struct({
+					DialogueId = ByteNet.string,
+					Path = ByteNet.array(ByteNet.uint16),
+				}),
+				response = ByteNet.struct({
+					AllowedAnswers = ByteNet.array(ByteNet.uint8),
+				}),
+			}),
+
+			SelectDialogueAnswer = ByteNet.defineQuery({
+				request = ByteNet.struct({
+					DialogueId = ByteNet.string,
+					Path = ByteNet.array(ByteNet.uint16),
+					AnswerIndex = ByteNet.uint8,
+				}),
+				response = ByteNet.struct({
+					Success = ByteNet.bool,
+				}),
+			}),
+		},
 	}
 end)
